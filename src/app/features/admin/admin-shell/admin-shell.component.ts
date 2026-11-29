@@ -6,8 +6,9 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
 import { QuestionsCrudComponent } from '../questions-crud/questions-crud.component';
 import { SettingsPaymentsComponent } from '../settings-payments/settings-payments.component';
 import { UsersGrantsComponent } from '../users-grants/users-grants.component';
+import { WorksheetsCrudComponent } from '../worksheets-crud/worksheets-crud.component';
 
-type AdminTab = 'users' | 'questions' | 'grants' | 'settings';
+type AdminTab = 'users' | 'questions' | 'worksheets' | 'grants' | 'settings';
 
 @Component({
   selector: 'app-admin-shell',
@@ -16,6 +17,7 @@ type AdminTab = 'users' | 'questions' | 'grants' | 'settings';
     LoadingSpinnerComponent,
     UsersGrantsComponent,
     QuestionsCrudComponent,
+    WorksheetsCrudComponent,
     SettingsPaymentsComponent
   ],
   templateUrl: './admin-shell.component.html',

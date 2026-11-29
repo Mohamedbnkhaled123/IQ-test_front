@@ -1,0 +1,127 @@
+<section class="catalog-section" aria-labelledby="worksheets-heading">
+  <div class="catalog-banner">
+    <div>
+      <h2 id="worksheets-heading">مكتبة الشيتات والكتب التدريبية</h2>
+      <p class="banner-sub">
+        تنمية المهارات الأكاديمية وما قبل الأكاديمية من سن <bdi>3</bdi> إلى <bdi>12</bdi> سنة — تصفح حسب العمر والصعوبة ونوع التمرين مع معاينة مجانية
+      </p>
+    </div>
+
+    <div class="bundle-types">
+      <span class="bundle-chip">كل المهارات لمستوى</span>
+      <span class="bundle-chip">مهارة واحدة لكل المستويات</span>
+      <span class="bundle-chip">مهارة واحدة لمستوى</span>
+    </div>
+  </div>
+
+  <div class="card filter-card">
+    <div class="filter-row">
+      <span class="filter-label">العمر والمستوى:</span>
+      <div class="filter-pills">
+        <button type="button" class="pill-btn" [class.active]="selectedLevel() === ''" (click)="setLevel('')">الكل</button>
+        <button type="button" class="pill-btn" [class.active]="selectedLevel() === 'level_1'" (click)="setLevel('level_1')">
+          <bdi>3–6</bdi> سنوات (المستوى 1)
+        </button>
+        <button type="button" class="pill-btn" [class.active]="selectedLevel() === 'level_2'" (click)="setLevel('level_2')">
+          <bdi>6–9</bdi> سنوات (المستوى 2)
+        </button>
+        <button type="button" class="pill-btn" [class.active]="selectedLevel() === 'level_3'" (click)="setLevel('level_3')">
+          <bdi>9–12</bdi> سنة (المستوى 3)
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-label">نوع التمرين:</span>
+      <div class="filter-pills">
+        <button type="button" class="pill-btn" [class.active]="selectedCategory() === ''" (click)="setCategory('')">الكل</button>
+        <button type="button" class="pill-btn" [class.active]="selectedCategory() === 'all_skills'" (click)="setCategory('all_skills')">
+          باقة كل المهارات
+        </button>
+        <button type="button" class="pill-btn" [class.active]="selectedCategory() === 'visual_perception'" (click)="setCategory('visual_perception')">
+          إدراك بصري وتركيز
+        </button>
+        <button type="button" class="pill-btn" [class.active]="selectedCategory() === 'pre_writing'" (click)="setCategory('pre_writing')">
+          تأسيس وما قبل الكتابة
+        </button>
+        <button type="button" class="pill-btn" [class.active]="selectedCategory() === 'academic'" (click)="setCategory('academic')">
+          مهارات أكاديمية
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <app-alert-banner type="danger" [message]="errorMessage()" />
+
+  @if (loading()) {
+    <div class="card">
+      <app-loading-spinner label="جاري تحميل مكتبة الشيتات..." />
+    </div>
+  } @else if (filteredSheets().length === 0) {
+    <div class="card empty-card">
+      <p>لا توجد شيتات مطابقة لهذا التصنيف حالياً.</p>
+    </div>
+  } @else {
+    <div class="sheets-grid">
+      @for (sheet of filteredSheets(); track sheet._id) {
+        <article class="card sheet-card" [class.bundle-highlight]="sheet.bundleType === 'all_skills_bundle'">
+          <div class="sheet-top">
+            <div class="thumb-box">
+              @if (!brokenThumbs()[sheet._id] && sheet.coverImageUrl) {
+                <img
+                  [src]="sheet.coverImageUrl"
+                  [alt]="sheet.title"
+                  loading="lazy"
+                  (error)="markThumbFailed(sheet._id)"
+                />
+              } @else {
+                <div class="thumb-fallback">
+                  <span>{{ sheet.titleEn || sheet.title }}</span>
+                </div>
+              }
+            </div>
+
+            <div class="sheet-info">
+              <div class="sheet-badges">
+                <span class="badge badge-info">{{ ageText(sheet) }}</span>
+                <span class="badge badge-info">{{ catText(sheet) }}</span>
+              </div>
+              <h3>{{ sheet.title }}</h3>
+              @if (sheet.titleEn) {
+                <p class="en-name"><bdi>{{ sheet.titleEn }}</bdi></p>
+              }
+              <p class="sheet-meta">{{ levelText(sheet) }} • {{ bundleText(sheet) }}</p>
+            </div>
+          </div>
+
+          <p class="sheet-desc">{{ sheet.description }}</p>
+
+          <div class="sheet-actions">
+            <button type="button" class="btn btn-secondary" (click)="openPreview(sheet)">
+              معاينة مجانية
+            </button>
+            <button type="button" class="btn btn-primary" (click)="openPreview(sheet)">
+              @if (sheet.price > 0) {
+                <span>تفاصيل النسخة الكاملة ({{ sheet.price }} ج.م)</span>
+              } @else {
+                <span>عرض التفاصيل</span>
+              }
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+
+    @if (limitCount() > 0 && totalCount() > limitCount()) {
+      <div class="more-wrap">
+        <a routerLink="/worksheets" class="btn btn-secondary">
+          عرض كل الشيتات ({{ totalCount() }} شيت)
+        </a>
+      </div>
+    }
+  }
+
+  @if (activePreview(); as selected) {
+    <app-worksheet-preview-modal [sheet]="selected" (closed)="closePreview()" />
+  }
+</section>

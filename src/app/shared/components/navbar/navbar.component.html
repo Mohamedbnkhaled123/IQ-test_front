@@ -10,6 +10,8 @@
         {{ isDark() ? 'الوضع النهاري' : 'الوضع الليلي' }}
       </button>
 
+      <a routerLink="/worksheets" routerLinkActive="active-link">مكتبة الشيتات</a>
+
       @if (isUserLoggedIn()) {
         <a routerLink="/dashboard" routerLinkActive="active-link">لوحة التحكم</a>
         <a routerLink="/payment" routerLinkActive="active-link">الدفع</a>
@@ -19,7 +21,7 @@
         <button type="button" class="btn-link" (click)="logoutUser()">خروج</button>
       } @else {
         <a routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">
-          الدخول والتسجيل
+          الرئيسية والاختبار
         </a>
       }
 

@@ -3,28 +3,28 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-pill);
-  background: radial-gradient(circle at center, var(--pdf-navy-mid), var(--pdf-navy-deep));
+  background: var(--pdf-navy-deep);
   border: 1px solid var(--silver-border);
-  box-shadow: var(--shadow-glow);
+  box-shadow: var(--shadow-sm);
   flex-shrink: 0;
 }
 
 .size-sm {
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 2.5rem;
+  height: 2.5rem;
   padding: 0.2rem;
 }
 
 .size-md {
-  width: 4.2rem;
-  height: 4.2rem;
+  width: 4rem;
+  height: 4rem;
   padding: 0.35rem;
 }
 
 .size-lg {
-  width: 6.5rem;
-  height: 6.5rem;
-  padding: 0.5rem;
+  width: 5.5rem;
+  height: 5.5rem;
+  padding: 0.45rem;
 }
 
 .emblem-svg {
@@ -46,15 +46,15 @@
 }
 
 .grad-cyan-start {
-  stop-color: var(--tech-cyan-bright);
+  stop-color: var(--silver-bright);
 }
 
 .grad-cyan-end {
-  stop-color: var(--tech-cyan);
+  stop-color: var(--silver-muted);
 }
 
 .node-cyan {
-  fill: var(--tech-cyan-bright);
+  fill: var(--silver-mid);
 }
 
 .node-silver {

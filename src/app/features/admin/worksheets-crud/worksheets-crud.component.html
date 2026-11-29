@@ -1,0 +1,146 @@
+<app-alert-banner type="success" [message]="successMessage()" />
+<app-alert-banner type="danger" [message]="errorMessage()" />
+
+<div class="card sub-card">
+  <div class="editor-head">
+    <h3>{{ editingId() ? 'تعديل بيانات الشيت' : 'إضافة شيت أو باقة جديدة' }}</h3>
+    @if (editingId()) {
+      <button type="button" class="btn btn-secondary btn-xs" (click)="resetForm()">
+        إلغاء التعديل
+      </button>
+    }
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="saveSheet()" class="ws-form-grid">
+    <div class="form-field">
+      <label for="ws-slug">المعرّف (<bdi>slug</bdi>)</label>
+      <input id="ws-slug" type="text" class="form-control" formControlName="slug" placeholder="maze-level-1" />
+    </div>
+
+    <div class="form-field">
+      <label for="ws-title">العنوان بالعربية</label>
+      <input id="ws-title" type="text" class="form-control" formControlName="title" />
+    </div>
+
+    <div class="form-field">
+      <label for="ws-en">العنوان بالإنجليزية</label>
+      <input id="ws-en" type="text" class="form-control" formControlName="titleEn" />
+    </div>
+
+    <div class="form-field">
+      <label for="ws-age">الفئة العمرية</label>
+      <select id="ws-age" class="form-control" formControlName="ageGroup">
+        <option value="3-6">3-6 سنوات</option>
+        <option value="6-9">6-9 سنوات</option>
+        <option value="9-12">9-12 سنة</option>
+        <option value="3-7">3-7 سنوات</option>
+        <option value="3-12">3-12 سنة</option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="ws-diff">المستوى</label>
+      <select id="ws-diff" class="form-control" formControlName="difficulty">
+        <option value="level_1">المستوى 1 (مبتدئ)</option>
+        <option value="level_2">المستوى 2 (متوسط)</option>
+        <option value="level_3">المستوى 3 (متقدم)</option>
+        <option value="all_levels">كل المستويات (1-3)</option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="ws-cat">التصنيف</label>
+      <select id="ws-cat" class="form-control" formControlName="exerciseCategory">
+        <option value="all_skills">باقة كل المهارات</option>
+        <option value="visual_perception">إدراك بصري وتركيز</option>
+        <option value="pre_writing">تأسيس وما قبل الكتابة</option>
+        <option value="academic">مهارات أكاديمية</option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="ws-bundle">نوع الباقة</label>
+      <select id="ws-bundle" class="form-control" formControlName="bundleType">
+        <option value="one_skill_one_level">مهارة واحدة مستوى واحد</option>
+        <option value="one_skill_all_levels">مهارة واحدة كل المستويات</option>
+        <option value="all_skills_bundle">كل المهارات لمستوى</option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="ws-price">السعر (ج.م)</label>
+      <input id="ws-price" type="number" class="form-control" formControlName="price" />
+    </div>
+
+    <div class="form-field full-span">
+      <label for="ws-desc">الوصف</label>
+      <input id="ws-desc" type="text" class="form-control" formControlName="description" />
+    </div>
+
+    <div class="form-field full-span">
+      <label for="ws-preview">رابط المعاينة المجانية (<bdi>Scrap Preview URL</bdi>)</label>
+      <input id="ws-preview" type="text" class="form-control" formControlName="previewUrl" />
+    </div>
+
+    <div class="form-field full-span">
+      <label for="ws-full">رابط النسخة الكاملة المحمية (يُسلّم بعد الدفع فقط)</label>
+      <input id="ws-full" type="text" class="form-control" formControlName="fullDownloadUrl" placeholder="اختياري — يُضاف عند رفع الملف الكامل" />
+    </div>
+
+    <div class="full-span">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'جاري الحفظ...' : (editingId() ? 'تحديث الشيت' : 'إضافة الشيت') }}
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="card sub-card">
+  <h3>مكتبة الشيتات الحالية ({{ sheets().length }})</h3>
+  @if (loading()) {
+    <app-loading-spinner label="جاري تحميل الشيتات..." />
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>الترتيب</th>
+            <th>العنوان</th>
+            <th>العمر / المستوى</th>
+            <th>السعر</th>
+            <th>الملف الكامل</th>
+            <th>الحالة</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of sheets(); track item._id) {
+            <tr>
+              <td data-label="الترتيب">#{{ item.order }}</td>
+              <td data-label="العنوان">
+                <strong>{{ item.title }}</strong>
+              </td>
+              <td data-label="العمر / المستوى">{{ item.ageGroup }} • {{ item.difficulty }}</td>
+              <td data-label="السعر">{{ item.price > 0 ? item.price + ' ج.م' : 'معاينة فقط' }}</td>
+              <td data-label="الملف الكامل">{{ item.fullDownloadUrl ? 'مرفوع' : 'قريباً' }}</td>
+              <td data-label="الحالة">
+                <button
+                  type="button"
+                  class="badge toggle-btn"
+                  [class]="item.isActive !== false ? 'badge-success' : 'badge-warning'"
+                  (click)="toggleActive(item)"
+                >
+                  {{ item.isActive !== false ? 'مفعّل' : 'معطّل' }}
+                </button>
+              </td>
+              <td data-label="إجراءات" class="row-actions">
+                <button type="button" class="btn btn-secondary btn-xs" (click)="startEdit(item)">تعديل</button>
+                <button type="button" class="btn btn-danger btn-xs" (click)="removeSheet(item._id)">حذف</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

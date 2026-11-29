@@ -1,0 +1,86 @@
+<div class="modal-backdrop" role="dialog" aria-modal="true" (click)="close()">
+  <div class="modal-panel card" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <div class="head-badges">
+          <span class="badge badge-info">{{ ageText() }}</span>
+          <span class="badge badge-info">{{ levelText() }}</span>
+          <span class="badge badge-success">معاينة مجانية (<bdi>Scrap</bdi>)</span>
+        </div>
+        <h3>
+          {{ sheet().title }}
+          @if (sheet().titleEn) {
+            <span class="en-sub">— <bdi>{{ sheet().titleEn }}</bdi></span>
+          }
+        </h3>
+      </div>
+
+      <button type="button" class="btn btn-secondary btn-sm" (click)="close()">
+        إغلاق
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="viewer-col">
+        @if (safePreviewUrl(); as url) {
+          <iframe
+            class="pdf-frame"
+            [src]="url"
+            title="معاينة ملف التدريبات"
+            loading="lazy"
+          ></iframe>
+        } @else {
+          <div class="viewer-fallback">
+            <p>تعذر عرض الملف داخل الإطار.</p>
+          </div>
+        }
+      </div>
+
+      <aside class="info-col">
+        <div class="meta-box">
+          <h4>تفاصيل الشيت التدريبي</h4>
+          <p class="desc-text">{{ sheet().description }}</p>
+
+          <div class="meta-row">
+            <span>التصنيف:</span>
+            <strong>{{ catText() }}</strong>
+          </div>
+          <div class="meta-row">
+            <span>الفئة العمرية:</span>
+            <strong>{{ ageText() }}</strong>
+          </div>
+          <div class="meta-row">
+            <span>حالة النسخة الكاملة:</span>
+            @if (sheet().price > 0) {
+              <strong class="tabular-num">{{ sheet().price }} ج.م</strong>
+            } @else {
+              <strong>معاينة متاحة (السعر يُحدَّد لاحقاً)</strong>
+            }
+          </div>
+        </div>
+
+        @if (sheet().skills.length > 0) {
+          <div class="skills-box">
+            <h4>المهارات المستهدفة</h4>
+            <div class="skill-tags">
+              @for (skill of sheet().skills; track skill) {
+                <span class="badge badge-info">{{ skill }}</span>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="modal-actions">
+          <a
+            class="btn btn-secondary full-btn"
+            [href]="sheet().previewUrl"
+            target="_blank"
+            rel="noopener"
+          >
+            فتح المعاينة في نافذة مستقلة
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>

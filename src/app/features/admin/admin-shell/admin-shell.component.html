@@ -37,7 +37,10 @@
       المسجلون والمحاولات + التفعيل اليدوي
     </button>
     <button type="button" class="tab-btn" [class.active]="activeTab() === 'questions'" (click)="switchTab('questions')">
-      إدارة الأسئلة (CRUD)
+      إدارة الأسئلة (<bdi>CRUD</bdi>)
+    </button>
+    <button type="button" class="tab-btn" [class.active]="activeTab() === 'worksheets'" (click)="switchTab('worksheets')">
+      مكتبة الشيتات
     </button>
     <button type="button" class="tab-btn" [class.active]="activeTab() === 'grants'" (click)="switchTab('grants')">
       الإضافة المجانية والتذاكر
@@ -58,6 +61,9 @@
       }
       @case ('questions') {
         <app-questions-crud />
+      }
+      @case ('worksheets') {
+        <app-worksheets-crud />
       }
       @case ('grants') {
         <app-users-grants [overview]="overview()" mode="grants" (changed)="reloadOverview()" />

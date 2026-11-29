@@ -10,6 +10,7 @@ import {
 import { GrantSummary } from '../models/exam.model';
 import { AdminQuestion, QuestionPayload } from '../models/question.model';
 import { ApiResponse } from '../models/user.model';
+import { WorksheetItem, WorksheetPayload } from '../models/worksheet.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
@@ -94,5 +95,24 @@ export class AdminApiService {
 
   deleteGrant(id: string): Observable<ApiResponse<{ deleted: boolean }>> {
     return this.http.delete<ApiResponse<{ deleted: boolean }>>(`/api/admin/grants/${id}`);
+  }
+
+  loadWorksheets(): Observable<ApiResponse<WorksheetItem[]>> {
+    return this.http.get<ApiResponse<WorksheetItem[]>>('/api/admin/worksheets');
+  }
+
+  createWorksheet(payload: WorksheetPayload): Observable<ApiResponse<WorksheetItem>> {
+    return this.http.post<ApiResponse<WorksheetItem>>('/api/admin/worksheets', payload);
+  }
+
+  updateWorksheet(
+    id: string,
+    payload: Partial<WorksheetPayload>
+  ): Observable<ApiResponse<WorksheetItem>> {
+    return this.http.put<ApiResponse<WorksheetItem>>(`/api/admin/worksheets/${id}`, payload);
+  }
+
+  deleteWorksheet(id: string): Observable<ApiResponse<{ deletedId: string }>> {
+    return this.http.delete<ApiResponse<{ deletedId: string }>>(`/api/admin/worksheets/${id}`);
   }
 }

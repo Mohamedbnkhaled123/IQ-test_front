@@ -1,30 +1,36 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
   computed,
   inject,
   signal
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { SelfIqRating } from '../../../core/models/user.model';
 import { AuthApiService } from '../../../core/services/auth-api.service';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { EXAM_MODULES } from '../../exam/exam-runner/exam-modules.config';
+import { WorksheetsCatalogComponent } from '../..//worksheets/worksheets-catalog/worksheets-catalog.component';
 
 type AuthTab = 'register' | 'login';
 
 @Component({
   selector: 'app-landing',
-  imports: [ReactiveFormsModule, AlertBannerComponent, BrandLogoComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    AlertBannerComponent,
+    BrandLogoComponent,
+    WorksheetsCatalogComponent
+  ],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class LandingComponent implements OnInit {
+export class LandingComponent {
   private readonly fb = inject(FormBuilder);
   private readonly authApi = inject(AuthApiService);
   private readonly router = inject(Router);
@@ -33,6 +39,7 @@ export class LandingComponent implements OnInit {
   readonly loading = signal<boolean>(false);
   readonly errorMessage = signal<string>('');
   readonly dobSignal = signal<string>('');
+  readonly isLoggedIn = this.authApi.isUserLoggedIn;
 
   readonly iqRatings: SelfIqRating[] = ['ذكاء عالي', 'ذكاء متوسط', 'أقل من المتوسط'];
   readonly modules = EXAM_MODULES;
@@ -69,12 +76,6 @@ export class LandingComponent implements OnInit {
     }
     return Math.max(0, age);
   });
-
-  ngOnInit(): void {
-    if (this.authApi.isUserLoggedIn()) {
-      void this.router.navigate(['/dashboard']);
-    }
-  }
 
   switchTab(tab: AuthTab): void {
     this.activeTab.set(tab);
