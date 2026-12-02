@@ -75,17 +75,78 @@
       <textarea #promptInput id="q-prompt" rows="2" class="form-control" formControlName="prompt"></textarea>
     </div>
 
-    <div class="form-field">
-      <label for="q-img">رابط الصورة (أو ارفع ملفاً)</label>
-      <input id="q-img" type="text" class="form-control" formControlName="imageUrl" placeholder="/exam-images/..." />
-    </div>
+    <div class="full-span media-panel">
+      <div class="media-controls">
+        <div class="form-field">
+          <label for="q-img">رابط الصورة (أو ارفع ملفاً)</label>
+          <input
+            id="q-img"
+            type="text"
+            dir="ltr"
+            class="form-control url-input"
+            formControlName="imageUrl"
+            placeholder="/exam-images/..."
+            (input)="onImageUrlInput($event)"
+          />
+        </div>
 
-    <div class="form-field">
-      <label for="q-upload">رفع صورة جديدة</label>
-      <input id="q-upload" type="file" class="form-control" accept="image/*" (change)="onImageFileSelected($event)" />
-      @if (uploading()) {
-        <small>جاري رفع الصورة...</small>
-      }
+        <div class="form-field">
+          <span class="field-label">رفع صورة جديدة</span>
+          <div class="file-picker-row">
+            <input
+              id="q-upload"
+              type="file"
+              class="file-input-hidden"
+              accept="image/*"
+              (change)="onImageFileSelected($event)"
+            />
+            <label for="q-upload" class="file-picker-btn" [class.is-uploading]="uploading()">
+              <svg class="picker-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" x2="12" y1="3" y2="15" />
+              </svg>
+              <span>{{ uploading() ? 'جاري رفع الصورة...' : (previewUrl() ? 'تغيير الصورة' : 'اختيار صورة من الجهاز') }}</span>
+            </label>
+
+            @if (selectedFileName()) {
+              <span class="file-name-chip"><bdi>{{ selectedFileName() }}</bdi></span>
+            }
+
+            @if (previewUrl()) {
+              <button type="button" class="btn btn-secondary btn-xs clear-img-btn" (click)="clearImage()">
+                إزالة الصورة
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="image-preview-box">
+        @if (previewUrl() && !previewBroken()) {
+          <a [href]="previewUrl()" target="_blank" rel="noopener" class="preview-link" title="فتح الصورة بحجمها الكامل">
+            <img
+              [src]="previewUrl()"
+              alt="معاينة صورة السؤال"
+              class="question-preview-img"
+              (error)="onPreviewError()"
+            />
+          </a>
+        } @else if (previewUrl() && previewBroken()) {
+          <div class="preview-empty">
+            <span>تعذر تحميل الصورة من الرابط الحالي</span>
+          </div>
+        } @else {
+          <div class="preview-empty">
+            <svg class="empty-img-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
+            <span>لا توجد صورة مرفقة لهذا السؤال</span>
+          </div>
+        }
+      </div>
     </div>
 
     <div class="form-field full-span">

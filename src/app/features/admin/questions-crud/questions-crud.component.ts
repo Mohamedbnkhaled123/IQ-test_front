@@ -43,6 +43,9 @@ export class QuestionsCrudComponent implements OnInit {
   readonly editingId = signal<string | null>(null);
   readonly editingMeta = signal<string>('');
   readonly editingOptions = signal<QuestionOption[]>([]);
+  readonly previewUrl = signal<string>('');
+  readonly selectedFileName = signal<string>('');
+  readonly previewBroken = signal<boolean>(false);
   readonly successMessage = signal<string>('');
   readonly errorMessage = signal<string>('');
 
@@ -104,6 +107,8 @@ export class QuestionsCrudComponent implements OnInit {
       isActive: q.isActive,
       adminNote: q.adminNote
     });
+    this.setPreviewUrl(q.imageUrl ?? '');
+    this.selectedFileName.set('');
     this.clearFeedback();
     this.scrollToEditor();
   }
@@ -133,6 +138,8 @@ export class QuestionsCrudComponent implements OnInit {
     this.editingId.set(null);
     this.editingMeta.set('');
     this.editingOptions.set([]);
+    this.setPreviewUrl('');
+    this.selectedFileName.set('');
     this.form.reset({
       section: 1,
       sectionTitle: 'المهارات والتركيز والذاكرة البصرية',
@@ -172,23 +179,45 @@ export class QuestionsCrudComponent implements OnInit {
     this.editingOptions.update((opts) => opts.filter((_, i) => i !== index));
   }
 
+  onImageUrlInput(event: Event): void {
+    const val = (event.target as HTMLInputElement).value.trim();
+    this.setPreviewUrl(val);
+  }
+
+  clearImage(): void {
+    this.form.patchValue({ imageUrl: '' });
+    this.setPreviewUrl('');
+    this.selectedFileName.set('');
+  }
+
+  onPreviewError(): void {
+    this.previewBroken.set(true);
+  }
+
   onImageFileSelected(event: Event): void {
     const target = event.target as HTMLInputElement;
     const file = target.files?.[0];
     if (!file) return;
+    this.selectedFileName.set(file.name);
     this.uploading.set(true);
     this.clearFeedback();
     this.adminApi.uploadQuestionImage(file).subscribe({
       next: (res) => {
         this.uploading.set(false);
         this.form.patchValue({ imageUrl: res.data.imageUrl });
-        this.successMessage.set('تم رفع صورة السؤال بنجاح.');
+        this.setPreviewUrl(res.data.imageUrl);
+        this.successMessage.set('تم رفع صورة السؤال بنجاح');
       },
       error: (err: unknown) => {
         this.uploading.set(false);
         this.errorMessage.set(parseHttpError(err, 'تعذر رفع الصورة').message);
       }
     });
+  }
+
+  private setPreviewUrl(url: string): void {
+    this.previewBroken.set(false);
+    this.previewUrl.set(url.trim());
   }
 
   saveQuestion(): void {
