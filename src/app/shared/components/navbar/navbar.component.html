@@ -6,32 +6,163 @@
     </a>
 
     <nav class="nav-links" aria-label="التنقل الرئيسي">
-      <button type="button" class="theme-btn" (click)="toggleTheme()">
-        {{ isDark() ? 'الوضع النهاري' : 'الوضع الليلي' }}
+      <button
+        type="button"
+        class="nav-icon-btn"
+        (click)="toggleTheme()"
+        [attr.aria-label]="isDark() ? 'الوضع النهاري' : 'الوضع الليلي'"
+        [attr.title]="isDark() ? 'الوضع النهاري' : 'الوضع الليلي'"
+        [attr.data-tooltip]="isDark() ? 'الوضع النهاري' : 'الوضع الليلي'"
+      >
+        @if (isDark()) {
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        } @else {
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        }
       </button>
 
-      <a routerLink="/worksheets" routerLinkActive="active-link">مكتبة الشيتات</a>
-
-      @if (coursesVisible()) {
-        <a routerLink="/courses" routerLinkActive="active-link">الكورسات</a>
-      }
-
-      @if (isUserLoggedIn()) {
-        <a routerLink="/dashboard" routerLinkActive="active-link">لوحة التحكم</a>
-        <a routerLink="/payment" routerLinkActive="active-link">الدفع</a>
-        @if (currentUser(); as user) {
-          <span class="user-chip">{{ user.name }}</span>
-        }
-        <button type="button" class="btn-link" (click)="logoutUser()">خروج</button>
-      } @else {
-        <a routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">
-          الرئيسية والاختبار
+      @if (!isUserLoggedIn()) {
+        <a
+          routerLink="/"
+          routerLinkActive="active-link"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-icon-btn"
+          aria-label="الرئيسية والاختبار"
+          title="الرئيسية والاختبار"
+          data-tooltip="الرئيسية والاختبار"
+        >
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+            <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          </svg>
         </a>
       }
 
-      <a routerLink="/admin" routerLinkActive="active-link" class="admin-link">لوحة الإدارة</a>
+      <a
+        routerLink="/worksheets"
+        routerLinkActive="active-link"
+        class="nav-icon-btn"
+        aria-label="مكتبة الشيتات"
+        title="مكتبة الشيتات"
+        data-tooltip="مكتبة الشيتات"
+      >
+        <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 7v14" />
+          <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+        </svg>
+      </a>
+
+      @if (coursesVisible()) {
+        <a
+          routerLink="/courses"
+          routerLinkActive="active-link"
+          class="nav-icon-btn"
+          aria-label="الكورسات"
+          title="الكورسات"
+          data-tooltip="الكورسات"
+        >
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <rect width="20" height="14" x="2" y="3" rx="2" />
+            <path d="m10 8 5 3-5 3z" />
+            <path d="M8 21h8M12 17v4" />
+          </svg>
+        </a>
+      }
+
+      @if (isUserLoggedIn()) {
+        <a
+          routerLink="/dashboard"
+          routerLinkActive="active-link"
+          class="nav-icon-btn"
+          aria-label="لوحة التحكم"
+          title="لوحة التحكم"
+          data-tooltip="لوحة التحكم"
+        >
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <rect width="7" height="9" x="3" y="3" rx="1" />
+            <rect width="7" height="5" x="14" y="3" rx="1" />
+            <rect width="7" height="9" x="14" y="12" rx="1" />
+            <rect width="7" height="5" x="3" y="16" rx="1" />
+          </svg>
+        </a>
+
+        <a
+          routerLink="/payment"
+          routerLinkActive="active-link"
+          class="nav-icon-btn"
+          aria-label="الدفع"
+          title="الدفع"
+          data-tooltip="الدفع"
+        >
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <rect width="20" height="14" x="2" y="5" rx="2" />
+            <line x1="2" x2="22" y1="10" y2="10" />
+          </svg>
+        </a>
+
+        @if (currentUser(); as user) {
+          <span
+            class="nav-icon-btn user-icon-badge"
+            [attr.aria-label]="'المفحوص: ' + user.name"
+            [attr.title]="user.name"
+            [attr.data-tooltip]="user.name"
+          >
+            <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M20 21a8 8 0 1 0-16 0" />
+            </svg>
+          </span>
+        }
+
+        <button
+          type="button"
+          class="nav-icon-btn danger-btn"
+          (click)="logoutUser()"
+          aria-label="تسجيل الخروج"
+          title="تسجيل الخروج"
+          data-tooltip="تسجيل الخروج"
+        >
+          <svg class="nav-svg icon-directional" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" x2="9" y1="12" y2="12" />
+          </svg>
+        </button>
+      }
+
+      <a
+        routerLink="/admin"
+        routerLinkActive="active-link"
+        class="nav-icon-btn admin-link"
+        aria-label="لوحة الإدارة"
+        title="لوحة الإدارة"
+        data-tooltip="لوحة الإدارة"
+      >
+        <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      </a>
+
       @if (isAdminLoggedIn()) {
-        <button type="button" class="btn-link" (click)="logoutAdmin()">خروج الأدمن</button>
+        <button
+          type="button"
+          class="nav-icon-btn danger-btn"
+          (click)="logoutAdmin()"
+          aria-label="خروج الأدمن"
+          title="خروج الأدمن"
+          data-tooltip="خروج الأدمن"
+        >
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+            <path d="m14.5 9.5-5 5M9.5 9.5l5 5" />
+          </svg>
+        </button>
       }
     </nav>
   </div>
