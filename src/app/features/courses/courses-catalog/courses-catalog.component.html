@@ -1,16 +1,17 @@
 <section class="courses-section" aria-labelledby="courses-heading">
-  <div class="courses-banner">
+  <header class="section-intro">
     <div>
+      <span class="section-kicker">التعليم المرئي المحمي</span>
       <h2 id="courses-heading">الكورسات والمحاضرات التدريبية</h2>
       <p class="banner-sub">
-        محاضرات مرئية متدرجة بمحتوى عملي — شاهد المحاضرات المجانية فوراً أو اشترك لفتح الكورس بالكامل
+        شاهد المحاضرات المجانية مباشرة أو اشترك لفتح الكورس بالكامل
       </p>
     </div>
 
     @if (limitCount() > 0 && totalCount() > 0) {
-      <a routerLink="/courses" class="btn banner-btn">عرض جميع الكورسات</a>
+      <a routerLink="/courses" class="btn btn-secondary">عرض جميع الكورسات</a>
     }
-  </div>
+  </header>
 
   <app-alert-banner type="danger" [message]="errorMessage()" />
 

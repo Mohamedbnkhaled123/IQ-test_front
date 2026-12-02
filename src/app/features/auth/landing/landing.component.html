@@ -1,17 +1,16 @@
 <div class="page-container landing-stack">
   <section class="kinetic-hero" aria-labelledby="main-hero-heading">
     <div class="hero-copy">
-      <div class="hero-eyebrow hero-enter">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span>منصة تقييم معرفي معتمدة • للبالغين وأولياء الأمور</span>
-      </div>
+      <p class="hero-kicker hero-enter">
+        منصة تقييم معرفي وتنمية مهارات · للبالغين وأولياء الأمور
+      </p>
 
       <h1 id="main-hero-heading" class="hero-headline hero-enter delay-1">
-        قياس معرفي <span class="gold-underline">بدقة علمية</span> وتجربة بصرية استثنائية
+        اختبار ذكاء وتحليل شخصية <span class="gold-underline">بمعايير علمية دقيقة</span>
       </h1>
 
       <p class="hero-lead hero-enter delay-2">
-        اختبار ذكاء وتحليل شخصية متدرج للبالغين (<bdi>25–40+</bdi> عام) عبر <bdi>4</bdi> مراحل سرّية، بجانب مكتبة شيتات تدريبية للأطفال (<bdi>3–12</bdi> سنة) وكورسات محمية.
+        تقييم معرفي من <bdi>4</bdi> مراحل سرّية للبالغين (<bdi>25–40+</bdi> عام) مع تقرير فوري لـ <bdi>10</bdi> صفات شخصية، ومكتبة شيتات تدريبية للأطفال (<bdi>3–12</bdi> سنة).
       </p>
 
       <div class="hero-cta-row hero-enter delay-3">
@@ -32,15 +31,15 @@
       <div class="hero-metrics hero-enter delay-3">
         <div class="metric-cell">
           <strong class="tabular-num"><bdi>70–145</bdi></strong>
-          <span>مقياس معتمد</span>
+          <span>مقياس الذكاء المعتمد</span>
         </div>
         <div class="metric-cell">
           <strong class="tabular-num"><bdi>4</bdi> مراحل</strong>
-          <span>سرّية ومؤقتة</span>
+          <span>سرّية بمؤقت مستقل</span>
         </div>
         <div class="metric-cell">
           <strong class="tabular-num"><bdi>10</bdi> صفات</strong>
-          <span>تحليل شخصية فوري</span>
+          <span>تقرير شخصية فوري</span>
         </div>
         <div class="metric-cell">
           <strong class="tabular-num"><bdi>21</bdi> باقة</strong>
@@ -52,13 +51,10 @@
     <div class="card gateway-card hero-enter delay-2" appSpotlight>
       <div class="gateway-head">
         <div>
-          <h2>اختر مسارك داخل المنصة</h2>
-          <p>كل قسم مصمم خصيصاً لفئته بتجربة تفاعلية سلسة</p>
+          <h2>مسارات المنصة</h2>
+          <p>انتقل مباشرة إلى التقييم المعرفي أو الشيتات أو الكورسات</p>
         </div>
-        <div class="orbital-badge" aria-hidden="true">
-          <span class="orbital-ring"></span>
-          <app-brand-logo size="sm" />
-        </div>
+        <app-brand-logo size="sm" />
       </div>
 
       <div class="pillar-list">
@@ -68,7 +64,7 @@
           </span>
           <span class="pillar-copy">
             <strong>اختبار الذكاء وتحليل الشخصية</strong>
-            <span>للبالغين <bdi>25–40+</bdi> • <bdi>4</bdi> مراحل سرّية تُفتح عند البدء فقط</span>
+            <span>للبالغين <bdi>25–40+</bdi> · <bdi>4</bdi> مراحل سرّية تُفتح عند البدء</span>
           </span>
         </button>
 
@@ -78,7 +74,7 @@
           </span>
           <span class="pillar-copy">
             <strong>مكتبة الشيتات التدريبية (<bdi>3–12</bdi> سنة)</strong>
-            <span><bdi>21</bdi> باقة منظّمة حسب العمر والمستوى مع معاينة مجانية</span>
+            <span><bdi>21</bdi> باقة مصنّفة حسب العمر والمستوى مع معاينة مجانية</span>
           </span>
         </button>
 
@@ -95,14 +91,9 @@
         }
       </div>
 
-      <div class="sealed-mini-row">
-        @for (mod of modules; track mod.section) {
-          <div class="sealed-mini">
-            <span class="mini-ord">{{ mod.ordinal }}</span>
-            <span>{{ mod.title }}</span>
-          </div>
-        }
-      </div>
+      <p class="gateway-footnote">
+        الأسئلة محمية وتُفتح فقط عند بدء الجلسة · تسجيل سريع بدون كلمة سر
+      </p>
     </div>
   </section>
 
@@ -115,29 +106,28 @@
   }
 
   <section id="iq-assessment" class="iq-section anchor-section" aria-labelledby="iq-heading">
-    <div class="hero-card" appSpotlight>
-      <div class="hero-brand-row">
-        <app-brand-logo size="lg" />
-        <div>
-          <h2 id="iq-heading">اختبار الذكاء وتحليل الشخصية (من عمر <bdi>25</bdi> لما فوق <bdi>40</bdi> عام)</h2>
-          <p class="hero-sub">
-            تقييم علمي متدرج عبر <bdi>4</bdi> مراحل مستقلة وتحليل شامل لـ <bdi>10</bdi> صفات شخصية فور التسليم
-          </p>
-        </div>
+    <header class="section-intro">
+      <div>
+        <span class="section-kicker">التقييم المعرفي للبالغين · <bdi>25–40+</bdi> عام</span>
+        <h2 id="iq-heading">اختبار الذكاء وتحليل الشخصية</h2>
+        <p class="section-sub">
+          أربع مراحل مستقلة بمؤقت لكل سؤال، وتقرير فوري يوضح درجة الذكاء و<bdi>10</bdi> صفات شخصية عند التسليم
+        </p>
       </div>
 
       @if (isLoggedIn()) {
-        <a routerLink="/dashboard" class="btn btn-primary">الانتقال للوحة التحكم وبدء الاختبار</a>
+        <a routerLink="/dashboard" class="btn btn-primary">الانتقال للوحة التحكم</a>
       }
-    </div>
+    </header>
 
     <div class="modules-sealed-grid">
       @for (mod of modules; track mod.section) {
         <div class="card sealed-card" appSpotlight>
-          <div class="sealed-head">
-            <strong>{{ mod.ordinal }}: {{ mod.title }}</strong>
-            <span class="sealed-tag">تُفتح عند البدء</span>
+          <div class="sealed-top">
+            <span class="sealed-ordinal">{{ mod.ordinal }}</span>
+            <span class="sealed-tag">مغلق حتى البدء</span>
           </div>
+          <strong class="sealed-title">{{ mod.title }}</strong>
           <span class="sealed-duration">{{ mod.durationLabel }}</span>
         </div>
       }
@@ -257,15 +247,15 @@
 
       <div class="card rules-card">
         <div class="rules-head">
-          <h3>ضوابط الجلسة ونتيجة التقرير النهائي</h3>
-          <span class="badge badge-info">الأسئلة محمية وتُفتح فقط عند بدء الجلسة</span>
+          <h3>ضوابط الجلسة ونتيجة التقرير</h3>
+          <span class="rules-meta">الأسئلة محمية وتُفتح فقط عند بدء الجلسة</span>
         </div>
 
         <ul class="rules-list">
-          <li>الأسئلة سرية ومُقسمة إلى <bdi>4</bdi> مراحل مستقلة بمؤقت زمني خاص لكل سؤال</li>
+          <li>الأسئلة سرّية ومُقسمة إلى <bdi>4</bdi> مراحل مستقلة بمؤقت زمني خاص لكل سؤال</li>
           <li>لا يمكن الرجوع للسؤال السابق بعد تخطيه لضمان دقة القياس المعرفي</li>
-          <li>مقياس الذكاء المعتمد (<bdi>70 – 145</bdi>) مع عرض درجات الأقسام الثلاثة</li>
-          <li>تقرير تحليل شخصية فوري يشمل <bdi>10</bdi> صفات أساسية فور تسليم الاختبار</li>
+          <li>مقياس الذكاء المعتمد (<bdi>70–145</bdi>) مع عرض درجات الأقسام الثلاثة</li>
+          <li>تقرير تحليل شخصية فوري يشمل <bdi>10</bdi> صفات أساسية فور التسليم</li>
         </ul>
       </div>
     </div>
