@@ -16,6 +16,31 @@
 .editor-head h3,
 .list-head h3 {
   margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.editor-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.col-prompt {
+  min-width: 240px;
+}
+
+.type-chip {
+  display: inline-block;
+  padding-block: 0.15rem;
+  padding-inline: 0.5rem;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  white-space: nowrap;
 }
 
 .q-form-grid {
@@ -50,11 +75,17 @@
   margin-block-end: var(--space-xs);
 }
 
-.filter-pills,
-.row-actions {
+.filter-pills {
   display: flex;
-  gap: var(--space-xs);
+  gap: 0.35rem;
   flex-wrap: wrap;
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: nowrap;
 }
 
 .toggle-btn {

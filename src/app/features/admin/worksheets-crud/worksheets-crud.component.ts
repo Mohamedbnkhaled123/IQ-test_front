@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnInit,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   WorksheetAgeGroup,
@@ -24,6 +32,7 @@ export class WorksheetsCrudComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly adminApi = inject(AdminApiService);
 
+  readonly editorCard = viewChild<ElementRef<HTMLElement>>('editorCard');
   readonly sheets = signal<WorksheetItem[]>([]);
   readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
@@ -90,6 +99,17 @@ export class WorksheetsCrudComponent implements OnInit {
       order: item.order || 1,
       isActive: item.isActive !== false
     });
+    this.editorCard()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  difficultyLabel(diff: WorksheetDifficulty): string {
+    const map: Record<WorksheetDifficulty, string> = {
+      level_1: 'المستوى 1',
+      level_2: 'المستوى 2',
+      level_3: 'المستوى 3',
+      all_levels: 'كل المستويات'
+    };
+    return map[diff] ?? diff;
   }
 
   resetForm(): void {

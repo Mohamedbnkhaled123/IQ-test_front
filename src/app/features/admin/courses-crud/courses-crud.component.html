@@ -37,7 +37,7 @@
       <app-loading-spinner label="جاري تحميل قسم إدارة الكورسات..." />
     </div>
   } @else {
-    <div class="card sub-card">
+    <div #editorCard class="card sub-card editor-card" [class.is-editing]="editingId() !== null">
       <h3>{{ editingId() ? 'تعديل بيانات الكورس' : 'إضافة كورس جديد' }}</h3>
 
       <form [formGroup]="form" (ngSubmit)="saveCourse()" class="course-form-grid">

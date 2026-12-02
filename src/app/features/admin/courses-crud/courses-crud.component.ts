@@ -1,10 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   OnInit,
   computed,
   inject,
-  signal
+  signal,
+  viewChild
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
@@ -38,6 +40,7 @@ export class CoursesCrudComponent implements OnInit {
   private readonly adminCourseApi = inject(AdminCourseApiService);
   private readonly courseApi = inject(CourseApiService);
 
+  readonly editorCard = viewChild<ElementRef<HTMLElement>>('editorCard');
   readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
   readonly togglingVisibility = signal<boolean>(false);
@@ -132,6 +135,7 @@ export class CoursesCrudComponent implements OnInit {
       order: course.order || 1,
       isActive: course.isActive !== false
     });
+    this.editorCard()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   resetForm(): void {

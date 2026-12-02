@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   AdminQuestion,
@@ -23,12 +32,16 @@ export class QuestionsCrudComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly adminApi = inject(AdminApiService);
 
+  readonly editorCard = viewChild<ElementRef<HTMLElement>>('editorCard');
+  readonly promptInput = viewChild<ElementRef<HTMLTextAreaElement>>('promptInput');
+
   readonly questions = this.adminApi.questions;
   readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
   readonly uploading = signal<boolean>(false);
   readonly sectionFilter = signal<number>(0);
   readonly editingId = signal<string | null>(null);
+  readonly editingMeta = signal<string>('');
   readonly editingOptions = signal<QuestionOption[]>([]);
   readonly successMessage = signal<string>('');
   readonly errorMessage = signal<string>('');
@@ -75,6 +88,7 @@ export class QuestionsCrudComponent implements OnInit {
 
   startEdit(q: AdminQuestion): void {
     this.editingId.set(q._id);
+    this.editingMeta.set(`ق${q.section} · #${q.order}`);
     this.editingOptions.set(q.options.map((opt) => ({ ...opt })));
     this.form.patchValue({
       section: q.section,
@@ -91,10 +105,33 @@ export class QuestionsCrudComponent implements OnInit {
       adminNote: q.adminNote
     });
     this.clearFeedback();
+    this.scrollToEditor();
+  }
+
+  questionTypeLabel(type: QuestionType): string {
+    const labels: Record<QuestionType, string> = {
+      text: 'إجابة نصية',
+      mcq: 'اختيار متعدد',
+      memory_preview: 'معاينة ذاكرة',
+      memory_grid: 'شبكة ذاكرة',
+      canvas_connect: 'توصيل ألوان'
+    };
+    return labels[type] ?? type;
+  }
+
+  private scrollToEditor(): void {
+    const cardEl = this.editorCard()?.nativeElement;
+    if (cardEl) {
+      cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    setTimeout(() => {
+      this.promptInput()?.nativeElement.focus({ preventScroll: true });
+    }, 220);
   }
 
   resetEditor(): void {
     this.editingId.set(null);
+    this.editingMeta.set('');
     this.editingOptions.set([]);
     this.form.reset({
       section: 1,

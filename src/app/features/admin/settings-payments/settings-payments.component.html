@@ -49,7 +49,7 @@
 </div>
 
 <div class="card sub-card">
-  <h3>سجل تدقيق المدفوعات بالذكاء الاصطناعي (Gemini AI)</h3>
+  <h3>سجل تدقيق المدفوعات</h3>
   <div class="table-wrap">
     <table class="data-table">
       <thead>
@@ -59,7 +59,7 @@
           <th>الطريقة</th>
           <th>المطلوب / المرصود</th>
           <th>الرقم المرجعي</th>
-          <th>ثقة AI</th>
+          <th>نسبة الثقة</th>
           <th>الحالة</th>
           <th>السبب / الملاحظة</th>
           <th>التاريخ</th>
@@ -69,7 +69,7 @@
         @for (pay of payments(); track pay._id) {
           <tr>
             <td data-label="المشتري">{{ buyerDisplay(pay) }}</td>
-            <td data-label="النوع">
+            <td data-label="النوع" class="col-nowrap">
               {{
                 pay.paymentType === 'bulk_purchase'
                   ? 'شراء جماعي'
@@ -78,11 +78,11 @@
                     : 'فردي'
               }}
             </td>
-            <td data-label="الطريقة">InstaPay</td>
-            <td data-label="المطلوب / المرصود">{{ pay.expectedAmount }} / {{ pay.detectedAmount }} ج.م</td>
-            <td data-label="الرقم المرجعي">{{ pay.referenceId || '—' }}</td>
-            <td data-label="ثقة AI">{{ (pay.aiConfidence * 100).toFixed(0) }}%</td>
-            <td data-label="الحالة">
+            <td data-label="الطريقة" class="col-nowrap"><bdi>InstaPay</bdi></td>
+            <td data-label="المطلوب / المرصود" class="col-nowrap tabular-num">{{ pay.expectedAmount }} / {{ pay.detectedAmount }} ج.م</td>
+            <td data-label="الرقم المرجعي" class="col-nowrap tabular-num"><bdi>{{ pay.referenceId || '—' }}</bdi></td>
+            <td data-label="نسبة الثقة" class="col-nowrap tabular-num"><bdi>{{ (pay.aiConfidence * 100).toFixed(0) }}%</bdi></td>
+            <td data-label="الحالة" class="col-nowrap">
               <span
                 class="badge"
                 [class]="pay.status === 'verified' ? 'badge-success' : 'badge-danger'"
@@ -91,7 +91,7 @@
               </span>
             </td>
             <td data-label="السبب / الملاحظة">{{ pay.aiReason || '—' }}</td>
-            <td data-label="التاريخ">{{ pay.createdAt | date: 'short' }}</td>
+            <td data-label="التاريخ" class="col-nowrap tabular-num">{{ pay.createdAt | date: 'short' }}</td>
           </tr>
         }
       </tbody>

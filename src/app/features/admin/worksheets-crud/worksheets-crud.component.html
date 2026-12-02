@@ -1,7 +1,7 @@
 <app-alert-banner type="success" [message]="successMessage()" />
 <app-alert-banner type="danger" [message]="errorMessage()" />
 
-<div class="card sub-card">
+<div #editorCard class="card sub-card editor-card" [class.is-editing]="editingId() !== null">
   <div class="editor-head">
     <h3>{{ editingId() ? 'تعديل بيانات الشيت' : 'إضافة شيت أو باقة جديدة' }}</h3>
     @if (editingId()) {
@@ -96,7 +96,7 @@
 </div>
 
 <div class="card sub-card">
-  <h3>مكتبة الشيتات الحالية ({{ sheets().length }})</h3>
+  <h3>مكتبة الشيتات الحالية (<span class="tabular-num">{{ sheets().length }}</span>)</h3>
   @if (loading()) {
     <app-loading-spinner label="جاري تحميل الشيتات..." />
   } @else {
@@ -115,15 +115,15 @@
         </thead>
         <tbody>
           @for (item of sheets(); track item._id) {
-            <tr>
-              <td data-label="الترتيب">#{{ item.order }}</td>
+            <tr [class.editing-row]="editingId() === item._id">
+              <td data-label="الترتيب" class="col-nowrap tabular-num">#{{ item.order }}</td>
               <td data-label="العنوان">
                 <strong>{{ item.title }}</strong>
               </td>
-              <td data-label="العمر / المستوى">{{ item.ageGroup }} • {{ item.difficulty }}</td>
-              <td data-label="السعر">{{ item.price > 0 ? item.price + ' ج.م' : 'معاينة فقط' }}</td>
-              <td data-label="الملف الكامل">{{ item.fullDownloadUrl ? 'مرفوع' : 'قريباً' }}</td>
-              <td data-label="الحالة">
+              <td data-label="العمر / المستوى" class="col-nowrap"><bdi>{{ item.ageGroup }}</bdi> · {{ difficultyLabel(item.difficulty) }}</td>
+              <td data-label="السعر" class="col-nowrap tabular-num">{{ item.price > 0 ? item.price + ' ج.م' : 'معاينة فقط' }}</td>
+              <td data-label="الملف الكامل" class="col-nowrap">{{ item.fullDownloadUrl ? 'مرفوع' : 'قريباً' }}</td>
+              <td data-label="الحالة" class="col-nowrap">
                 <button
                   type="button"
                   class="badge toggle-btn"
@@ -133,9 +133,18 @@
                   {{ item.isActive !== false ? 'مفعّل' : 'معطّل' }}
                 </button>
               </td>
-              <td data-label="إجراءات" class="row-actions">
-                <button type="button" class="btn btn-secondary btn-xs" (click)="startEdit(item)">تعديل</button>
-                <button type="button" class="btn btn-danger btn-xs" (click)="removeSheet(item._id)">حذف</button>
+              <td data-label="إجراءات" class="col-nowrap">
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-xs"
+                    [class]="editingId() === item._id ? 'btn-primary' : 'btn-secondary'"
+                    (click)="startEdit(item)"
+                  >
+                    {{ editingId() === item._id ? 'قيد التعديل' : 'تعديل' }}
+                  </button>
+                  <button type="button" class="btn btn-danger btn-xs" (click)="removeSheet(item._id)">حذف</button>
+                </div>
               </td>
             </tr>
           }

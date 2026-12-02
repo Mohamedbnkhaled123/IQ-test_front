@@ -1,4 +1,4 @@
-<div class="card panel-card">
+<div #editorCard class="card panel-card editor-card" [class.is-editing]="editingId() !== null">
   <div class="panel-head">
     <div>
       <h3>محاضرات كورس: {{ course().title }}</h3>

@@ -1,57 +1,61 @@
-<section class="page-container">
-  <div class="admin-header">
+<section class="page-container admin-shell">
+  <header class="admin-header">
     <div>
-      <h2>لوحة تحكم الإدارة</h2>
-      <p class="subtitle">إدارة المسجلين، الأسئلة، التذاكر المجانية واليدوية، وإعدادات المنصة.</p>
+      <h2>لوحة الإدارة</h2>
+      <p class="subtitle">إدارة المسجلين، بنك الأسئلة، مكتبة الشيتات، الكورسات، والمدفوعات</p>
     </div>
-    <button type="button" class="btn btn-secondary" (click)="reloadOverview()">
-      تحديث البيانات
+    <button type="button" class="btn btn-secondary refresh-btn" (click)="reloadOverview()" [disabled]="loading()">
+      <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+        <path d="M21 3v6h-6" />
+      </svg>
+      <span>{{ loading() ? 'جاري التحديث' : 'تحديث البيانات' }}</span>
     </button>
-  </div>
+  </header>
 
   <app-alert-banner type="danger" [message]="errorMessage()" />
 
   @if (overview(); as data) {
     <div class="stats-grid">
       <div class="card stat-card">
-        <span>إجمالي المسجلين</span>
-        <strong>{{ data.stats.totalUsers }}</strong>
+        <span class="stat-label">إجمالي المسجلين</span>
+        <strong class="stat-value tabular-num">{{ data.stats.totalUsers }}</strong>
       </div>
       <div class="card stat-card">
-        <span>المحاولات المكتملة</span>
-        <strong>{{ data.stats.totalAttempts }}</strong>
+        <span class="stat-label">المحاولات المكتملة</span>
+        <strong class="stat-value tabular-num">{{ data.stats.totalAttempts }}</strong>
       </div>
       <div class="card stat-card">
-        <span>التذاكر المتاحة</span>
-        <strong>{{ data.stats.availableGrants }}</strong>
+        <span class="stat-label">التذاكر المتاحة</span>
+        <strong class="stat-value tabular-num">{{ data.stats.availableGrants }}</strong>
       </div>
       <div class="card stat-card">
-        <span>إيرادات الإيصالات المقبولة</span>
-        <strong>{{ data.stats.totalRevenue }} ج.م</strong>
+        <span class="stat-label">إيرادات الإيصالات المقبولة</span>
+        <strong class="stat-value tabular-num">{{ data.stats.totalRevenue }} ج.م</strong>
       </div>
     </div>
   }
 
-  <div class="admin-tabs" role="tablist">
-    <button type="button" class="tab-btn" [class.active]="activeTab() === 'users'" (click)="switchTab('users')">
-      المسجلون والمحاولات + التفعيل اليدوي
+  <nav class="admin-tabs" role="tablist" aria-label="أقسام لوحة الإدارة">
+    <button type="button" role="tab" class="tab-btn" [attr.aria-selected]="activeTab() === 'users'" [class.active]="activeTab() === 'users'" (click)="switchTab('users')">
+      المسجلون والمحاولات
     </button>
-    <button type="button" class="tab-btn" [class.active]="activeTab() === 'questions'" (click)="switchTab('questions')">
-      إدارة الأسئلة (<bdi>CRUD</bdi>)
+    <button type="button" role="tab" class="tab-btn" [attr.aria-selected]="activeTab() === 'questions'" [class.active]="activeTab() === 'questions'" (click)="switchTab('questions')">
+      بنك الأسئلة
     </button>
-    <button type="button" class="tab-btn" [class.active]="activeTab() === 'worksheets'" (click)="switchTab('worksheets')">
+    <button type="button" role="tab" class="tab-btn" [attr.aria-selected]="activeTab() === 'worksheets'" [class.active]="activeTab() === 'worksheets'" (click)="switchTab('worksheets')">
       مكتبة الشيتات
     </button>
-    <button type="button" class="tab-btn" [class.active]="activeTab() === 'courses'" (click)="switchTab('courses')">
-      إدارة الكورسات
+    <button type="button" role="tab" class="tab-btn" [attr.aria-selected]="activeTab() === 'courses'" [class.active]="activeTab() === 'courses'" (click)="switchTab('courses')">
+      الكورسات
     </button>
-    <button type="button" class="tab-btn" [class.active]="activeTab() === 'grants'" (click)="switchTab('grants')">
-      الإضافة المجانية والتذاكر
+    <button type="button" role="tab" class="tab-btn" [attr.aria-selected]="activeTab() === 'grants'" [class.active]="activeTab() === 'grants'" (click)="switchTab('grants')">
+      التذاكر المجانية
     </button>
-    <button type="button" class="tab-btn" [class.active]="activeTab() === 'settings'" (click)="switchTab('settings')">
-      الإعدادات وسجل الدفع
+    <button type="button" role="tab" class="tab-btn" [attr.aria-selected]="activeTab() === 'settings'" [class.active]="activeTab() === 'settings'" (click)="switchTab('settings')">
+      الإعدادات والمدفوعات
     </button>
-  </div>
+  </nav>
 
   @if (loading() && !overview()) {
     <div class="card">

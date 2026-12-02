@@ -1,9 +1,14 @@
 <app-alert-banner type="success" [message]="successMessage()" />
 <app-alert-banner type="danger" [message]="errorMessage()" />
 
-<div class="card sub-card">
+<div #editorCard class="card sub-card editor-card" [class.is-editing]="editingId() !== null">
   <div class="editor-head">
-    <h3>{{ editingId() ? 'تعديل سؤال' : 'إضافة سؤال جديد' }}</h3>
+    <div class="editor-title-row">
+      <h3>{{ editingId() ? 'تعديل السؤال' : 'إضافة سؤال جديد' }}</h3>
+      @if (editingMeta()) {
+        <span class="badge badge-info tabular-num">{{ editingMeta() }}</span>
+      }
+    </div>
     @if (editingId()) {
       <button type="button" class="btn btn-secondary btn-xs" (click)="resetEditor()">
         إلغاء التعديل
@@ -67,7 +72,7 @@
 
     <div class="form-field full-span">
       <label for="q-prompt">نص السؤال</label>
-      <textarea id="q-prompt" rows="2" class="form-control" formControlName="prompt"></textarea>
+      <textarea #promptInput id="q-prompt" rows="2" class="form-control" formControlName="prompt"></textarea>
     </div>
 
     <div class="form-field">
@@ -150,12 +155,14 @@
         </thead>
         <tbody>
           @for (q of filteredQuestions(); track q._id) {
-            <tr>
-              <td data-label="القسم والترتيب">ق{{ q.section }} - #{{ q.order }}</td>
-              <td data-label="السؤال">{{ q.prompt }}</td>
-              <td data-label="النوع">{{ q.questionType }}</td>
-              <td data-label="الوقت / الدرجة">{{ q.timeLimitSeconds }}ث / {{ q.points }}د</td>
-              <td data-label="الحالة">
+            <tr [class.editing-row]="editingId() === q._id">
+              <td data-label="القسم والترتيب" class="col-nowrap tabular-num">ق{{ q.section }} · #{{ q.order }}</td>
+              <td data-label="السؤال" class="col-prompt">{{ q.prompt }}</td>
+              <td data-label="النوع" class="col-nowrap">
+                <span class="type-chip">{{ questionTypeLabel(q.questionType) }}</span>
+              </td>
+              <td data-label="الوقت / الدرجة" class="col-nowrap tabular-num">{{ q.timeLimitSeconds }} ث / {{ q.points }} د</td>
+              <td data-label="الحالة" class="col-nowrap">
                 <button
                   type="button"
                   class="badge toggle-btn"
@@ -165,9 +172,18 @@
                   {{ q.isActive ? 'مفعّل' : 'معطّل' }}
                 </button>
               </td>
-              <td data-label="إجراءات" class="row-actions">
-                <button type="button" class="btn btn-secondary btn-xs" (click)="startEdit(q)">تعديل</button>
-                <button type="button" class="btn btn-danger btn-xs" (click)="deleteQuestion(q._id)">حذف</button>
+              <td data-label="إجراءات" class="col-nowrap">
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-xs"
+                    [class]="editingId() === q._id ? 'btn-primary' : 'btn-secondary'"
+                    (click)="startEdit(q)"
+                  >
+                    {{ editingId() === q._id ? 'قيد التعديل' : 'تعديل' }}
+                  </button>
+                  <button type="button" class="btn btn-danger btn-xs" (click)="deleteQuestion(q._id)">حذف</button>
+                </div>
               </td>
             </tr>
           }

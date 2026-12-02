@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   effect,
   inject,
   input,
   output,
-  signal
+  signal,
+  viewChild
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
@@ -28,6 +30,7 @@ export class CourseLecturesPanelComponent {
   private readonly fb = inject(FormBuilder);
   private readonly adminCourseApi = inject(AdminCourseApiService);
 
+  readonly editorCard = viewChild<ElementRef<HTMLElement>>('editorCard');
   readonly course = input.required<AdminCourseItem>();
   readonly changed = output<void>();
 
@@ -71,6 +74,7 @@ export class CourseLecturesPanelComponent {
       isFree: Boolean(lecture.isFree),
       isActive: lecture.isActive !== false
     });
+    this.editorCard()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   resetForm(): void {

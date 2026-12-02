@@ -22,12 +22,12 @@
             @for (user of data.users; track user._id) {
               <tr>
                 <td data-label="الاسم"><strong>{{ user.name }}</strong></td>
-                <td data-label="رقم التليفون">{{ user.phone }}</td>
-                <td data-label="العمر">{{ user.age }}</td>
+                <td data-label="رقم التليفون" class="col-nowrap tabular-num"><bdi>{{ user.phone }}</bdi></td>
+                <td data-label="العمر" class="col-nowrap tabular-num">{{ user.age }}</td>
                 <td data-label="المهنة">{{ user.occupation }}</td>
                 <td data-label="التصنيف الذاتي">{{ user.selfIqRating }}</td>
-                <td data-label="المحاولات">{{ user.completedAttemptsCount }}</td>
-                <td data-label="دعم واتساب">
+                <td data-label="المحاولات" class="col-nowrap tabular-num">{{ user.completedAttemptsCount }}</td>
+                <td data-label="دعم واتساب" class="col-nowrap">
                   <button
                     type="button"
                     class="btn btn-primary btn-xs"
