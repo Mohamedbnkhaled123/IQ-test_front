@@ -3,12 +3,13 @@ import { AdminApiService } from '../../../core/services/admin-api.service';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import { CoursesCrudComponent } from '../courses-crud/courses-crud.component';
 import { QuestionsCrudComponent } from '../questions-crud/questions-crud.component';
 import { SettingsPaymentsComponent } from '../settings-payments/settings-payments.component';
 import { UsersGrantsComponent } from '../users-grants/users-grants.component';
 import { WorksheetsCrudComponent } from '../worksheets-crud/worksheets-crud.component';
 
-type AdminTab = 'users' | 'questions' | 'worksheets' | 'grants' | 'settings';
+type AdminTab = 'users' | 'questions' | 'worksheets' | 'courses' | 'grants' | 'settings';
 
 @Component({
   selector: 'app-admin-shell',
@@ -18,6 +19,7 @@ type AdminTab = 'users' | 'questions' | 'worksheets' | 'grants' | 'settings';
     UsersGrantsComponent,
     QuestionsCrudComponent,
     WorksheetsCrudComponent,
+    CoursesCrudComponent,
     SettingsPaymentsComponent
   ],
   templateUrl: './admin-shell.component.html',

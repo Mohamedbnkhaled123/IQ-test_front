@@ -19,7 +19,7 @@ export interface NomineeInput {
 export interface PaymentRecord {
   _id: string;
   buyerUserId?: string | { _id: string; name: string; phone: string };
-  paymentType: 'self_purchase' | 'bulk_purchase';
+  paymentType: 'self_purchase' | 'bulk_purchase' | 'course_purchase';
   expectedAmount: number;
   detectedAmount: number;
   method: PaymentMethod;

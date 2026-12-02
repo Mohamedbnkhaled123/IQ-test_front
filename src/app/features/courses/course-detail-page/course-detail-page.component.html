@@ -1,0 +1,133 @@
+<section class="page-container course-detail-wrap">
+  <div class="top-nav-row">
+    <a routerLink="/courses" class="btn btn-secondary btn-sm">العودة إلى قائمة الكورسات</a>
+  </div>
+
+  <app-alert-banner type="danger" [message]="errorMessage()" />
+  <app-alert-banner type="success" [message]="successMessage()" />
+
+  @if (loading()) {
+    <div class="card">
+      <app-loading-spinner label="جاري تحميل الكورس والمحاضرات..." />
+    </div>
+  } @else if (course(); as c) {
+    <div class="course-hero">
+      <div class="hero-text">
+        <div class="hero-badges">
+          @if (c.isEnrolled) {
+            <span class="badge badge-success">مشترك في الكورس</span>
+          } @else if (c.price > 0) {
+            <span class="badge badge-warning tabular-num">{{ c.price }} ج.م</span>
+          } @else {
+            <span class="badge badge-success">كورس مجاني</span>
+          }
+          <span class="badge badge-info tabular-num">{{ lectures().length }} محاضرة</span>
+        </div>
+        <h1>{{ c.title }}</h1>
+        @if (c.description) {
+          <p class="hero-desc">{{ c.description }}</p>
+        }
+      </div>
+
+      @if (needsSubscription()) {
+        <div class="hero-cta-box">
+          <button type="button" class="btn btn-primary" (click)="openSubscribe()">
+            {{ isLoggedIn() ? 'اشترك في الكورس الآن' : 'سجّل الدخول للاشتراك' }}
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="player-layout">
+      <div class="player-col">
+        @if (loadingPlayback()) {
+          <div class="card player-placeholder">
+            <app-loading-spinner label="جاري تجهيز المحاضرة المحمية..." />
+          </div>
+        } @else if (activePlayback(); as play) {
+          <app-protected-video-player [playback]="play" />
+        } @else {
+          <div class="card locked-stage">
+            <h3>{{ selectedLecture()?.title || 'اختر محاضرة للمشاهدة' }}</h3>
+            <p>{{ playbackNotice() || 'اختر أي محاضرة من القائمة للبدء.' }}</p>
+            @if (needsSubscription()) {
+              <button type="button" class="btn btn-primary" (click)="openSubscribe()">
+                {{ isLoggedIn() ? 'اشترك الآن لفتح المحاضرة (' + c.price + ' ج.م)' : 'تسجيل الدخول للاشتراك' }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (selectedLecture(); as lec) {
+          <div class="card lecture-info-card">
+            <div class="lec-head-row">
+              <h2>{{ lec.order }}. {{ lec.title }}</h2>
+              <div class="lec-badges">
+                @if (lec.durationLabel) {
+                  <span class="badge badge-info">{{ lec.durationLabel }}</span>
+                }
+                @if (lec.isFree) {
+                  <span class="badge badge-success">محاضرة مجانية</span>
+                } @else if (lec.canWatch) {
+                  <span class="badge badge-info">محمية • مفتوحة لك</span>
+                } @else {
+                  <span class="badge badge-warning">باشتراك</span>
+                }
+              </div>
+            </div>
+            @if (lec.description) {
+              <p class="lec-desc">{{ lec.description }}</p>
+            }
+          </div>
+        }
+      </div>
+
+      <aside class="card lectures-sidebar" aria-label="قائمة محاضرات الكورس">
+        <h3>محتوى الكورس (<span class="tabular-num">{{ lectures().length }}</span> محاضرة)</h3>
+
+        @if (lectures().length === 0) {
+          <p class="empty-lectures">لم تتم إضافة محاضرات مفعّلة لهذا الكورس بعد.</p>
+        } @else {
+          <ul class="lecture-list">
+            @for (lec of lectures(); track lec._id) {
+              <li>
+                <button
+                  type="button"
+                  class="lecture-item"
+                  [class.active]="selectedLecture()?._id === lec._id"
+                  [class.locked]="!lec.canWatch"
+                  (click)="selectLecture(lec)"
+                >
+                  <span class="lec-index tabular-num">{{ lec.order }}</span>
+                  <span class="lec-main">
+                    <span class="lec-title">{{ lec.title }}</span>
+                    <span class="lec-sub">
+                      @if (lec.durationLabel) {
+                        <span>{{ lec.durationLabel }}</span>
+                      }
+                      @if (lec.isFree) {
+                        <span class="badge badge-success">مجانية</span>
+                      } @else if (lec.canWatch) {
+                        <span class="badge badge-info">مفتوحة</span>
+                      } @else {
+                        <span class="badge badge-warning">مغلقة • اشتراك</span>
+                      }
+                    </span>
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </aside>
+    </div>
+
+    @if (showSubscribeModal()) {
+      <app-course-subscribe-modal
+        [course]="c"
+        (closed)="closeSubscribe()"
+        (subscribed)="onSubscribed()"
+      />
+    }
+  }
+</section>

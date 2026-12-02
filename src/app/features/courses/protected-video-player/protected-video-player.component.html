@@ -1,0 +1,120 @@
+<div
+  #playerShell
+  class="player-shell"
+  [class.is-fullscreen]="isFullscreen()"
+  [class.is-pseudo-fullscreen]="isPseudoFullscreen()"
+  (contextmenu)="preventContext($event)"
+>
+  <div class="viewport">
+    <div class="yt-host">
+      <div #ytHost></div>
+    </div>
+
+    <div
+      class="click-shield"
+      role="button"
+      tabindex="0"
+      aria-label="تشغيل أو إيقاف المحاضرة"
+      (click)="togglePlay()"
+      (keydown.space)="onShieldSpace($event)"
+      (contextmenu)="preventContext($event)"
+    >
+      @if (!isPlaying() && !watermarkTampered() && !playerError()) {
+        <span class="center-play-badge">{{ isReady() ? '▶ تشغيل المحاضرة' : 'جاري تهيئة المشغّل...' }}</span>
+      }
+    </div>
+
+    @if (watermark(); as wm) {
+      <div
+        class="dynamic-watermark"
+        data-watermark-guard="true"
+        [style.inset-block-start.%]="watermarkTop()"
+        [style.inset-inline-start.%]="watermarkStart()"
+        aria-hidden="true"
+      >
+        <span class="wm-name">{{ wm.name }}</span>
+        <span class="wm-phone"><bdi>{{ wm.phone }}</bdi></span>
+      </div>
+    }
+
+    @if (watermarkTampered()) {
+      <div class="tamper-overlay">
+        <p>تم إيقاف التشغيل تلقائياً لحماية المحتوى. يرجى إعادة تحميل الصفحة للمتابعة.</p>
+      </div>
+    }
+
+    @if (playerError()) {
+      <div class="tamper-overlay">
+        <p>{{ playerError() }}</p>
+      </div>
+    }
+  </div>
+
+  <div class="controls-bar" (contextmenu)="preventContext($event)">
+    <div class="seek-row">
+      <input
+        type="range"
+        dir="ltr"
+        class="seek-slider"
+        [min]="0"
+        [max]="duration() || 1"
+        [value]="currentTime()"
+        step="1"
+        aria-label="شريط تقدم الفيديو"
+        (input)="onSeekInput($event)"
+      />
+      <span class="time-readout tabular-num">
+        <bdi>{{ formattedCurrent() }} / {{ formattedDuration() }}</bdi>
+      </span>
+    </div>
+
+    <div class="controls-actions">
+      <div class="ctrl-group">
+        <button type="button" class="ctrl-btn ctrl-primary" (click)="togglePlay()" [disabled]="!isReady() || watermarkTampered()">
+          {{ isPlaying() ? 'إيقاف مؤقت' : 'تشغيل' }}
+        </button>
+        <button type="button" class="ctrl-btn" (click)="seekBy(-10)" [disabled]="!isReady() || watermarkTampered()">
+          <bdi>-10s</bdi>
+        </button>
+        <button type="button" class="ctrl-btn" (click)="seekBy(10)" [disabled]="!isReady() || watermarkTampered()">
+          <bdi>+10s</bdi>
+        </button>
+      </div>
+
+      <div class="ctrl-group">
+        <button type="button" class="ctrl-btn" (click)="toggleMute()" [disabled]="!isReady()">
+          {{ isMuted() ? 'إلغاء الكتم' : 'كتم' }}
+        </button>
+        <input
+          type="range"
+          dir="ltr"
+          class="vol-slider"
+          min="0"
+          max="100"
+          [value]="isMuted() ? 0 : volume()"
+          aria-label="مستوى الصوت"
+          (input)="onVolumeInput($event)"
+        />
+      </div>
+
+      <div class="ctrl-group">
+        <div class="rate-pills" role="group" aria-label="سرعة التشغيل">
+          @for (r of rates; track r) {
+            <button
+              type="button"
+              class="rate-btn"
+              [class.active]="playbackRate() === r"
+              (click)="setRate(r)"
+              [disabled]="!isReady()"
+            >
+              <bdi>{{ r }}x</bdi>
+            </button>
+          }
+        </div>
+        <button type="button" class="ctrl-btn" (click)="toggleFullscreen()">
+          {{ isFullscreen() ? 'تصغير' : 'ملء الشاشة' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

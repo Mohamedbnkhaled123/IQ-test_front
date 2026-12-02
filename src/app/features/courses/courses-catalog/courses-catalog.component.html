@@ -1,0 +1,86 @@
+<section class="courses-section" aria-labelledby="courses-heading">
+  <div class="courses-banner">
+    <div>
+      <h2 id="courses-heading">الكورسات والمحاضرات التدريبية</h2>
+      <p class="banner-sub">
+        محاضرات مرئية متدرجة بمحتوى عملي — شاهد المحاضرات المجانية فوراً أو اشترك لفتح الكورس بالكامل
+      </p>
+    </div>
+
+    @if (limitCount() > 0 && totalCount() > 0) {
+      <a routerLink="/courses" class="btn banner-btn">عرض جميع الكورسات</a>
+    }
+  </div>
+
+  <app-alert-banner type="danger" [message]="errorMessage()" />
+
+  @if (loading()) {
+    <div class="card">
+      <app-loading-spinner label="جاري تحميل الكورسات..." />
+    </div>
+  } @else if (visibleCourses().length === 0) {
+    <div class="card empty-card">
+      <p>لا توجد كورسات مفعّلة متاحة حالياً.</p>
+    </div>
+  } @else {
+    <div class="courses-grid">
+      @for (course of visibleCourses(); track course._id) {
+        <article class="card course-card">
+          <div class="cover-wrap">
+            @if (!brokenCovers()[course._id] && course.coverImageUrl) {
+              <img
+                [src]="course.coverImageUrl"
+                [alt]="course.title"
+                loading="lazy"
+                (error)="markCoverFailed(course._id)"
+              />
+            } @else {
+              <div class="cover-fallback">
+                <span>{{ course.title }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="course-body">
+            <div class="course-badges">
+              @if (course.isEnrolled) {
+                <span class="badge badge-success">مشترك بالفعل</span>
+              }
+              @if (course.freeLectureCount > 0) {
+                <span class="badge badge-info">يحتوي على محاضرات مجانية</span>
+              }
+              <span class="badge badge-info tabular-num">{{ course.lectureCount }} محاضرة</span>
+            </div>
+
+            <h3>{{ course.title }}</h3>
+            @if (course.description) {
+              <p class="course-desc">{{ course.description }}</p>
+            }
+          </div>
+
+          <div class="course-footer">
+            <div class="price-box">
+              @if (course.price > 0) {
+                <span class="price-label">سعر الاشتراك</span>
+                <strong class="tabular-num">{{ course.price }} ج.م</strong>
+              } @else {
+                <span class="badge badge-success">كورس مجاني</span>
+              }
+            </div>
+            <a [routerLink]="['/courses', course.slug]" class="btn btn-primary">
+              {{ course.isEnrolled ? 'متابعة المشاهدة' : 'عرض المحاضرات' }}
+            </a>
+          </div>
+        </article>
+      }
+    </div>
+
+    @if (limitCount() > 0 && totalCount() > limitCount()) {
+      <div class="more-wrap">
+        <a routerLink="/courses" class="btn btn-secondary">
+          عرض كل الكورسات ({{ totalCount() }} كورس)
+        </a>
+      </div>
+    }
+  }
+</section>

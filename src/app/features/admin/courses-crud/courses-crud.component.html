@@ -1,0 +1,151 @@
+<div class="courses-admin-stack">
+  <div class="card visibility-banner" [class.is-visible]="sectionVisible()">
+    <div class="vis-info">
+      <div class="vis-title-row">
+        <h3>التحكم الرئيسي في ظهور قسم الكورسات للمستخدمين</h3>
+        <span class="badge" [class]="sectionVisible() ? 'badge-success' : 'badge-danger'">
+          {{ sectionVisible() ? 'ظاهر للمستخدمين الآن' : 'مخفي عن المستخدمين' }}
+        </span>
+      </div>
+      <p class="vis-desc">
+        عند الإخفاء يختفي القسم من الصفحة الرئيسية وشريط التنقل وتُحجب صفحات الكورسات عن الزوار، بينما تظل إدارته مفتوحة لك هنا بالكامل.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn"
+      [class]="sectionVisible() ? 'btn-danger' : 'btn-primary'"
+      [disabled]="togglingVisibility() || loading()"
+      (click)="toggleSectionVisibility()"
+    >
+      {{
+        togglingVisibility()
+          ? 'جاري التحديث...'
+          : sectionVisible()
+            ? 'إخفاء قسم الكورسات عن المستخدمين'
+            : 'إظهار قسم الكورسات للمستخدمين'
+      }}
+    </button>
+  </div>
+
+  <app-alert-banner type="success" [message]="successMessage()" />
+  <app-alert-banner type="danger" [message]="errorMessage()" />
+
+  @if (loading() && courses().length === 0) {
+    <div class="card">
+      <app-loading-spinner label="جاري تحميل قسم إدارة الكورسات..." />
+    </div>
+  } @else {
+    <div class="card sub-card">
+      <h3>{{ editingId() ? 'تعديل بيانات الكورس' : 'إضافة كورس جديد' }}</h3>
+
+      <form [formGroup]="form" (ngSubmit)="saveCourse()" class="course-form-grid">
+        <div class="form-field">
+          <label for="c-title">عنوان الكورس</label>
+          <input id="c-title" type="text" class="form-control" formControlName="title" placeholder="مثال: كورس تنمية الذكاء المنطقي" />
+        </div>
+
+        <div class="form-field">
+          <label for="c-slug">الرابط المختصر Slug (اختياري — يُولّد تلقائياً)</label>
+          <input id="c-slug" type="text" dir="ltr" class="form-control" formControlName="slug" placeholder="logic-mastery" />
+        </div>
+
+        <div class="form-field">
+          <label for="c-price">سعر الاشتراك (ج.م — ضع 0 للكورس المجاني)</label>
+          <input id="c-price" type="number" class="form-control" formControlName="price" min="0" />
+        </div>
+
+        <div class="form-field">
+          <label for="c-order">الترتيب</label>
+          <input id="c-order" type="number" class="form-control" formControlName="order" min="1" />
+        </div>
+
+        <div class="form-field full-span">
+          <label for="c-cover">رابط صورة الغلاف (اختياري)</label>
+          <input id="c-cover" type="url" dir="ltr" class="form-control" formControlName="coverImageUrl" placeholder="https://..." />
+        </div>
+
+        <div class="form-field full-span">
+          <label for="c-desc">وصف الكورس</label>
+          <textarea id="c-desc" rows="2" class="form-control" formControlName="description" placeholder="نبذة واضحة عن محتوى الكورس وما سيتعلمه المشترك..."></textarea>
+        </div>
+
+        <label class="check-label full-span">
+          <input type="checkbox" formControlName="isActive" />
+          <span>الكورس مفعّل وظاهر للمستخدمين (Active)</span>
+        </label>
+
+        <div class="form-actions full-span">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'جاري الحفظ...' : editingId() ? 'حفظ تعديلات الكورس' : 'إضافة الكورس' }}
+          </button>
+          @if (editingId()) {
+            <button type="button" class="btn btn-secondary" (click)="resetForm()">إلغاء التعديل</button>
+          }
+        </div>
+      </form>
+    </div>
+
+    <div class="card sub-card">
+      <h3>قائمة الكورسات (<span class="tabular-num">{{ courses().length }}</span>)</h3>
+
+      @if (courses().length === 0) {
+        <p class="empty-note">لم تقم بإضافة أي كورسات بعد. أضف أول كورس من النموذج أعلاه.</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الكورس</th>
+                <th>السعر</th>
+                <th>المحاضرات</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of courses(); track c._id) {
+                <tr [class.selected-row]="selectedCourseId() === c._id">
+                  <td data-label="#">{{ c.order }}</td>
+                  <td data-label="الكورس">
+                    <strong>{{ c.title }}</strong>
+                    <div class="slug-sub"><bdi>/courses/{{ c.slug }}</bdi></div>
+                  </td>
+                  <td data-label="السعر">{{ c.price > 0 ? c.price + ' ج.م' : 'مجاني' }}</td>
+                  <td data-label="المحاضرات">{{ c.lectures.length }} محاضرة</td>
+                  <td data-label="الحالة">
+                    <button
+                      type="button"
+                      class="badge-btn"
+                      [class]="c.isActive ? 'badge badge-success' : 'badge badge-danger'"
+                      (click)="toggleCourseActive(c)"
+                    >
+                      {{ c.isActive ? 'مفعّل (Active)' : 'مخفي (Inactive)' }}
+                    </button>
+                  </td>
+                  <td data-label="إجراءات">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-primary btn-xs" (click)="selectCourse(c._id)">
+                        المحاضرات ({{ c.lectures.length }})
+                      </button>
+                      <button type="button" class="btn btn-secondary btn-xs" (click)="startEdit(c)">تعديل</button>
+                      <button type="button" class="btn btn-danger btn-xs" (click)="removeCourse(c._id)">حذف</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+    @if (selectedCourse(); as activeCourse) {
+      <app-course-lectures-panel [course]="activeCourse" (changed)="loadAll()" />
+    }
+
+    <app-course-grants-panel [courses]="courses()" [grants]="grants()" (changed)="loadAll()" />
+  }
+</div>

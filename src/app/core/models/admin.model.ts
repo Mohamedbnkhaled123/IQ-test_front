@@ -15,6 +15,7 @@ export interface PlatformSettings {
   iqScaleMin: number;
   iqScaleMax: number;
   iqBands: IqBands;
+  coursesSectionVisible?: boolean;
 }
 
 export interface AdminOverviewStats {

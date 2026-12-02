@@ -1,0 +1,91 @@
+<div class="card grants-card">
+  <div>
+    <h3>اشتراكات الكورسات والتفعيل اليدوي</h3>
+    <p class="panel-sub">
+      فعّل اشتراك أي مستخدم برقم تليفونه فوراً (حتى قبل تسجيله في المنصة) أو ألغِ الصلاحية في أي وقت.
+    </p>
+  </div>
+
+  <app-alert-banner type="success" [message]="successMessage()" />
+  <app-alert-banner type="danger" [message]="errorMessage()" />
+
+  <form [formGroup]="form" (ngSubmit)="grantAccess()" class="grant-form-grid">
+    <div class="form-field">
+      <label for="cg-course">الكورس</label>
+      <select id="cg-course" class="form-control" formControlName="courseId">
+        <option value="">اختر الكورس...</option>
+        @for (c of courses(); track c._id) {
+          <option [value]="c._id">{{ c.title }} ({{ c.price }} ج.م)</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="cg-phone">رقم تليفون المشترك</label>
+      <input id="cg-phone" type="tel" class="form-control" formControlName="nomineePhone" placeholder="01xxxxxxxxx" />
+    </div>
+
+    <div class="form-field">
+      <label for="cg-name">الاسم (اختياري)</label>
+      <input id="cg-name" type="text" class="form-control" formControlName="nomineeName" placeholder="اسم المشترك" />
+    </div>
+
+    <div class="form-field">
+      <label for="cg-amount">المبلغ المدفوع (ج.م)</label>
+      <input id="cg-amount" type="number" class="form-control" formControlName="amountPaid" min="0" />
+    </div>
+
+    <div class="full-span">
+      <button type="submit" class="btn btn-primary" [disabled]="saving() || courses().length === 0">
+        {{ saving() ? 'جاري التفعيل...' : 'تفعيل الاشتراك يدوياً' }}
+      </button>
+    </div>
+  </form>
+
+  @if (grants().length === 0) {
+    <p class="empty-note">لا توجد اشتراكات كورسات مسجلة حتى الآن.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>الكورس</th>
+            <th>المشترك</th>
+            <th>رقم الهاتف</th>
+            <th>المصدر</th>
+            <th>المبلغ</th>
+            <th>الحالة</th>
+            <th>التاريخ</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (g of grants(); track g._id) {
+            <tr>
+              <td data-label="الكورس">{{ g.courseTitle || '—' }}</td>
+              <td data-label="المشترك">{{ g.nomineeName || '—' }}</td>
+              <td data-label="رقم الهاتف"><bdi>{{ g.nomineePhone }}</bdi></td>
+              <td data-label="المصدر">{{ g.source === 'purchase' ? 'InstaPay (AI)' : 'تفعيل يدوي' }}</td>
+              <td data-label="المبلغ">{{ g.amountPaid }} ج.م</td>
+              <td data-label="الحالة">
+                <span class="badge" [class]="g.status === 'available' ? 'badge-success' : 'badge-danger'">
+                  {{ g.status === 'available' ? 'مفعّل' : 'ملغى' }}
+                </span>
+              </td>
+              <td data-label="التاريخ">{{ g.createdAt ? (g.createdAt | date: 'short') : '—' }}</td>
+              <td data-label="إجراء">
+                @if (g.status === 'available') {
+                  <button type="button" class="btn btn-danger btn-xs" (click)="revoke(g._id)">
+                    إلغاء الاشتراك
+                  </button>
+                } @else {
+                  <span>—</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

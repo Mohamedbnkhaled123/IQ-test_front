@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminAuthGuard } from './core/guards/admin-auth.guard';
+import { coursesEnabledGuard } from './core/guards/courses-enabled.guard';
 import { userAuthGuard } from './core/guards/user-auth.guard';
 
 export const routes: Routes = [
@@ -13,6 +14,22 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/worksheets/worksheets-page/worksheets-page.component').then(
         (m) => m.WorksheetsPageComponent
+      )
+  },
+  {
+    path: 'courses',
+    canActivate: [coursesEnabledGuard],
+    loadComponent: () =>
+      import('./features/courses/courses-page/courses-page.component').then(
+        (m) => m.CoursesPageComponent
+      )
+  },
+  {
+    path: 'courses/:slug',
+    canActivate: [coursesEnabledGuard],
+    loadComponent: () =>
+      import('./features/courses/course-detail-page/course-detail-page.component').then(
+        (m) => m.CourseDetailPageComponent
       )
   },
   {

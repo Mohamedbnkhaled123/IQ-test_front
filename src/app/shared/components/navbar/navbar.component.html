@@ -12,6 +12,10 @@
 
       <a routerLink="/worksheets" routerLinkActive="active-link">مكتبة الشيتات</a>
 
+      @if (coursesVisible()) {
+        <a routerLink="/courses" routerLinkActive="active-link">الكورسات</a>
+      }
+
       @if (isUserLoggedIn()) {
         <a routerLink="/dashboard" routerLinkActive="active-link">لوحة التحكم</a>
         <a routerLink="/payment" routerLinkActive="active-link">الدفع</a>

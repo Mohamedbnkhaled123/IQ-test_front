@@ -1,4 +1,8 @@
 <div class="page-container landing-stack">
+  @if (coursesVisible()) {
+    <app-courses-catalog [limitCount]="3" />
+  }
+
   <app-worksheets-catalog [limitCount]="6" />
 
   <section id="iq-assessment" class="iq-section" aria-labelledby="iq-heading">

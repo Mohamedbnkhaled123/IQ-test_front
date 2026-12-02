@@ -1,0 +1,75 @@
+<div class="modal-backdrop" (click)="close()">
+  <div class="card modal-panel" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h3>الاشتراك في: {{ course().title }}</h3>
+        <p class="modal-sub">حوّل قيمة الاشتراك عبر InstaPay ثم ارفع صورة الإيصال لفتح جميع المحاضرات فوراً.</p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="close()">إغلاق</button>
+    </div>
+
+    <div class="amount-strip">
+      <span>قيمة اشتراك الكورس</span>
+      <strong class="tabular-num">{{ course().price }} ج.م</strong>
+    </div>
+
+    @if (loadingInfo()) {
+      <app-loading-spinner label="جاري تحميل بيانات التحويل..." />
+    } @else if (paymentInfo(); as info) {
+      <div class="receiver-box">
+        <h4>بيانات الاستلام عبر InstaPay</h4>
+        <p><strong>رقم الهاتف:</strong> <bdi>{{ info.instapayPhone }}</bdi></p>
+        @if (info.instapayHandle) {
+          <p><strong>العنوان:</strong> <bdi>{{ info.instapayHandle }}</bdi></p>
+        }
+      </div>
+    }
+
+    @if (failureInfo(); as fail) {
+      <app-alert-banner
+        type="danger"
+        title="تعذر اعتماد الإيصال"
+        [message]="fail.reason || fail.message"
+      />
+      @if (fail.whatsappUrl || fallbackWhatsappUrl()) {
+        <a
+          class="btn btn-whatsapp full-btn"
+          [href]="fail.whatsappUrl || fallbackWhatsappUrl()"
+          target="_blank"
+          rel="noopener"
+        >
+          تواصل مع الأدمن عبر واتساب للتفعيل اليدوي
+        </a>
+      }
+    }
+
+    <div class="form-field">
+      <label for="course-receipt-file">صورة إيصال InstaPay (JPG / PNG / WEBP)</label>
+      <input
+        id="course-receipt-file"
+        type="file"
+        class="form-control"
+        accept="image/jpeg,image/png,image/webp"
+        (change)="onFileSelected($event)"
+      />
+    </div>
+
+    @if (previewUrl(); as src) {
+      <div class="receipt-preview">
+        <img [src]="src" alt="معاينة إيصال الاشتراك" />
+      </div>
+    }
+
+    <div class="modal-actions">
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="submitting()"
+        (click)="submitPurchase()"
+      >
+        {{ submitting() ? 'جاري فحص الإيصال بالذكاء الاصطناعي...' : 'تأكيد الاشتراك وفتح المحاضرات' }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="close()">إلغاء</button>
+    </div>
+  </div>
+</div>

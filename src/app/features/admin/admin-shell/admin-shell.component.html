@@ -42,6 +42,9 @@
     <button type="button" class="tab-btn" [class.active]="activeTab() === 'worksheets'" (click)="switchTab('worksheets')">
       مكتبة الشيتات
     </button>
+    <button type="button" class="tab-btn" [class.active]="activeTab() === 'courses'" (click)="switchTab('courses')">
+      إدارة الكورسات
+    </button>
     <button type="button" class="tab-btn" [class.active]="activeTab() === 'grants'" (click)="switchTab('grants')">
       الإضافة المجانية والتذاكر
     </button>
@@ -64,6 +67,9 @@
       }
       @case ('worksheets') {
         <app-worksheets-crud />
+      }
+      @case ('courses') {
+        <app-courses-crud />
       }
       @case ('grants') {
         <app-users-grants [overview]="overview()" mode="grants" (changed)="reloadOverview()" />

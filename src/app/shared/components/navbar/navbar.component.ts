@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthApiService } from '../../../core/services/auth-api.service';
+import { CourseApiService } from '../../../core/services/course-api.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
 
@@ -11,8 +12,9 @@ import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
   styleUrl: './navbar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class NavbarComponent {
+export class NavbarComponent implements OnInit {
   private readonly authApi = inject(AuthApiService);
+  private readonly courseApi = inject(CourseApiService);
   private readonly themeService = inject(ThemeService);
   private readonly router = inject(Router);
 
@@ -20,6 +22,11 @@ export class NavbarComponent {
   readonly isUserLoggedIn = this.authApi.isUserLoggedIn;
   readonly isAdminLoggedIn = this.authApi.isAdminLoggedIn;
   readonly isDark = this.themeService.isDark;
+  readonly coursesVisible = this.courseApi.sectionVisible;
+
+  ngOnInit(): void {
+    this.courseApi.loadConfig().subscribe();
+  }
 
   toggleTheme(): void {
     this.themeService.toggleTheme();

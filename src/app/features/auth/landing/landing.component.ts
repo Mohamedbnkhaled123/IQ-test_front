@@ -1,19 +1,22 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnInit,
   computed,
   inject,
   signal
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SelfIqRating } from '../../../core/models/user.model';
 import { AuthApiService } from '../../../core/services/auth-api.service';
+import { CourseApiService } from '../../../core/services/course-api.service';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
+import { CoursesCatalogComponent } from '../../courses/courses-catalog/courses-catalog.component';
 import { EXAM_MODULES } from '../../exam/exam-runner/exam-modules.config';
-import { WorksheetsCatalogComponent } from '../..//worksheets/worksheets-catalog/worksheets-catalog.component';
+import { WorksheetsCatalogComponent } from '../../worksheets/worksheets-catalog/worksheets-catalog.component';
 
 type AuthTab = 'register' | 'login';
 
@@ -24,15 +27,18 @@ type AuthTab = 'register' | 'login';
     RouterLink,
     AlertBannerComponent,
     BrandLogoComponent,
+    CoursesCatalogComponent,
     WorksheetsCatalogComponent
   ],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class LandingComponent {
+export class LandingComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authApi = inject(AuthApiService);
+  private readonly courseApi = inject(CourseApiService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   readonly activeTab = signal<AuthTab>('register');
@@ -40,6 +46,7 @@ export class LandingComponent {
   readonly errorMessage = signal<string>('');
   readonly dobSignal = signal<string>('');
   readonly isLoggedIn = this.authApi.isUserLoggedIn;
+  readonly coursesVisible = this.courseApi.sectionVisible;
 
   readonly iqRatings: SelfIqRating[] = ['ذكاء عالي', 'ذكاء متوسط', 'أقل من المتوسط'];
   readonly modules = EXAM_MODULES;
@@ -77,6 +84,10 @@ export class LandingComponent {
     return Math.max(0, age);
   });
 
+  ngOnInit(): void {
+    this.courseApi.loadConfig().subscribe();
+  }
+
   switchTab(tab: AuthTab): void {
     this.activeTab.set(tab);
     this.errorMessage.set('');
@@ -97,7 +108,7 @@ export class LandingComponent {
     this.authApi.register(this.registerForm.getRawValue()).subscribe({
       next: () => {
         this.loading.set(false);
-        void this.router.navigate(['/dashboard']);
+        this.navigateAfterAuth();
       },
       error: (err: unknown) => {
         this.loading.set(false);
@@ -116,12 +127,21 @@ export class LandingComponent {
     this.authApi.login(this.loginForm.getRawValue()).subscribe({
       next: () => {
         this.loading.set(false);
-        void this.router.navigate(['/dashboard']);
+        this.navigateAfterAuth();
       },
       error: (err: unknown) => {
         this.loading.set(false);
         this.errorMessage.set(parseHttpError(err, 'تعذر تسجيل الدخول').message);
       }
     });
+  }
+
+  private navigateAfterAuth(): void {
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    if (returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//')) {
+      void this.router.navigateByUrl(returnUrl);
+      return;
+    }
+    void this.router.navigate(['/dashboard']);
   }
 }
