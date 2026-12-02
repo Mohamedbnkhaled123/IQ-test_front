@@ -57,14 +57,59 @@
     <div class="card">
       <app-loading-spinner label="جاري تحميل مكتبة الشيتات..." />
     </div>
-  } @else if (filteredSheets().length === 0) {
+  } @else if (matchedSheets().length === 0) {
     <div class="card empty-card">
       <p>لا توجد شيتات مطابقة لهذا التصنيف حالياً.</p>
     </div>
+  } @else if (isDeckCollapsed()) {
+    <div
+      class="card deck-stage"
+      appSpotlight
+      role="button"
+      tabindex="0"
+      aria-label="اضغط لفتح 6 شيتات تدريبية"
+      (click)="openDeck()"
+      (keydown.enter)="openDeck()"
+      (keydown.space)="$event.preventDefault(); openDeck()"
+    >
+      <div class="fan-deck">
+        @for (preview of deckPreviewCards(); track preview._id; let idx = $index) {
+          <div class="deck-card" [attr.data-pos]="idx">
+            <span class="badge badge-success">معاينة مجانية</span>
+            <div class="deck-thumb">
+              @if (!brokenThumbs()[preview._id] && preview.coverImageUrl) {
+                <img
+                  [src]="preview.coverImageUrl"
+                  [alt]="preview.title"
+                  loading="lazy"
+                  (error)="markThumbFailed(preview._id)"
+                />
+              } @else {
+                <span class="deck-fallback">{{ preview.titleEn || preview.title }}</span>
+              }
+            </div>
+            <div class="deck-card-foot">
+              <strong>{{ preview.title }}</strong>
+              <span>{{ ageText(preview) }} · {{ levelText(preview) }}</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="deck-cta-bar">
+        <span class="badge badge-gold tabular-num">{{ matchedSheets().length }} باقة جاهزة</span>
+        <span class="deck-hint">اضغط على الرزمة لفتح <bdi>6</bdi> شيتات بانسيابية</span>
+      </div>
+    </div>
   } @else {
     <div class="sheets-grid">
-      @for (sheet of filteredSheets(); track sheet._id) {
-        <article class="card sheet-card" [class.bundle-highlight]="sheet.bundleType === 'all_skills_bundle'">
+      @for (sheet of filteredSheets(); track sheet._id; let idx = $index) {
+        <article
+          class="card sheet-card sheet-pop"
+          appSpotlight
+          [style.animation-delay.ms]="(idx % 6) * 55"
+          [class.bundle-highlight]="sheet.bundleType === 'all_skills_bundle'"
+        >
           <div class="sheet-top">
             <div class="thumb-box">
               @if (!brokenThumbs()[sheet._id] && sheet.coverImageUrl) {
@@ -84,7 +129,7 @@
             <div class="sheet-info">
               <div class="sheet-badges">
                 <span class="badge badge-info">{{ ageText(sheet) }}</span>
-                <span class="badge badge-info">{{ catText(sheet) }}</span>
+                <span class="badge badge-gold">{{ catText(sheet) }}</span>
               </div>
               <h3>{{ sheet.title }}</h3>
               @if (sheet.titleEn) {
@@ -112,7 +157,21 @@
       }
     </div>
 
-    @if (limitCount() > 0 && totalCount() > limitCount()) {
+    @if (deckMode()) {
+      <div class="more-wrap">
+        @if (remainingCount() > 0) {
+          <button type="button" class="btn btn-primary" (click)="expandAllInDeck()">
+            عرض المزيد (<bdi>{{ remainingCount() }}</bdi> شيت إضافي)
+          </button>
+        }
+        <button type="button" class="btn btn-secondary" (click)="collapseDeck()">
+          طيّ الرزمة
+        </button>
+        <a routerLink="/worksheets" class="btn btn-secondary">
+          صفحة المكتبة الكاملة
+        </a>
+      </div>
+    } @else if (limitCount() > 0 && totalCount() > limitCount()) {
       <div class="more-wrap">
         <a routerLink="/worksheets" class="btn btn-secondary">
           عرض كل الشيتات ({{ totalCount() }} شيت)

@@ -1,4 +1,10 @@
+.app-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
 .app-main {
-  min-height: calc(100vh - 4rem);
-  padding-bottom: var(--space-xl);
+  min-height: calc(100vh - 5rem);
+  padding-block-end: var(--space-xl);
 }

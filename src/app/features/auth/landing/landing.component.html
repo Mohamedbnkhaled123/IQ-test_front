@@ -1,16 +1,125 @@
 <div class="page-container landing-stack">
+  <section class="kinetic-hero" aria-labelledby="main-hero-heading">
+    <div class="hero-copy">
+      <div class="hero-eyebrow hero-enter">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>منصة تقييم معرفي معتمدة • للبالغين وأولياء الأمور</span>
+      </div>
+
+      <h1 id="main-hero-heading" class="hero-headline hero-enter delay-1">
+        قياس معرفي <span class="gold-underline">بدقة علمية</span> وتجربة بصرية استثنائية
+      </h1>
+
+      <p class="hero-lead hero-enter delay-2">
+        اختبار ذكاء وتحليل شخصية متدرج للبالغين (<bdi>25–40+</bdi> عام) عبر <bdi>4</bdi> مراحل سرّية، بجانب مكتبة شيتات تدريبية للأطفال (<bdi>3–12</bdi> سنة) وكورسات محمية.
+      </p>
+
+      <div class="hero-cta-row hero-enter delay-3">
+        @if (isLoggedIn()) {
+          <a routerLink="/dashboard" class="btn btn-primary hero-btn">
+            <span>الانتقال للوحة التحكم وبدء الاختبار</span>
+          </a>
+        } @else {
+          <button type="button" class="btn btn-primary hero-btn" (click)="scrollToSection('iq-assessment')">
+            <span>ابدأ اختبار الذكاء</span>
+          </button>
+        }
+        <button type="button" class="btn btn-secondary hero-btn" (click)="scrollToSection('worksheets-section')">
+          <span>تصفح مكتبة الشيتات</span>
+        </button>
+      </div>
+
+      <div class="hero-metrics hero-enter delay-3">
+        <div class="metric-cell">
+          <strong class="tabular-num"><bdi>70–145</bdi></strong>
+          <span>مقياس معتمد</span>
+        </div>
+        <div class="metric-cell">
+          <strong class="tabular-num"><bdi>4</bdi> مراحل</strong>
+          <span>سرّية ومؤقتة</span>
+        </div>
+        <div class="metric-cell">
+          <strong class="tabular-num"><bdi>10</bdi> صفات</strong>
+          <span>تحليل شخصية فوري</span>
+        </div>
+        <div class="metric-cell">
+          <strong class="tabular-num"><bdi>21</bdi> باقة</strong>
+          <span>شيتات أطفال <bdi>3–12</bdi></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card gateway-card hero-enter delay-2" appSpotlight>
+      <div class="gateway-head">
+        <div>
+          <h2>اختر مسارك داخل المنصة</h2>
+          <p>كل قسم مصمم خصيصاً لفئته بتجربة تفاعلية سلسة</p>
+        </div>
+        <div class="orbital-badge" aria-hidden="true">
+          <span class="orbital-ring"></span>
+          <app-brand-logo size="sm" />
+        </div>
+      </div>
+
+      <div class="pillar-list">
+        <button type="button" class="pillar-item" (click)="scrollToSection('iq-assessment')">
+          <span class="pillar-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+          </span>
+          <span class="pillar-copy">
+            <strong>اختبار الذكاء وتحليل الشخصية</strong>
+            <span>للبالغين <bdi>25–40+</bdi> • <bdi>4</bdi> مراحل سرّية تُفتح عند البدء فقط</span>
+          </span>
+        </button>
+
+        <button type="button" class="pillar-item" (click)="scrollToSection('worksheets-section')">
+          <span class="pillar-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg>
+          </span>
+          <span class="pillar-copy">
+            <strong>مكتبة الشيتات التدريبية (<bdi>3–12</bdi> سنة)</strong>
+            <span><bdi>21</bdi> باقة منظّمة حسب العمر والمستوى مع معاينة مجانية</span>
+          </span>
+        </button>
+
+        @if (coursesVisible()) {
+          <a routerLink="/courses" class="pillar-item">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /><path d="m10 8 5 3-5 3z" /><path d="M8 21h8M12 17v4" /></svg>
+            </span>
+            <span class="pillar-copy">
+              <strong>الكورسات والمحاضرات المحمية</strong>
+              <span>محاضرات مجانية ومدفوعة بمشغّل مخصص وعلامة مائية</span>
+            </span>
+          </a>
+        }
+      </div>
+
+      <div class="sealed-mini-row">
+        @for (mod of modules; track mod.section) {
+          <div class="sealed-mini">
+            <span class="mini-ord">{{ mod.ordinal }}</span>
+            <span>{{ mod.title }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <div id="worksheets-section" class="anchor-section">
+    <app-worksheets-catalog [limitCount]="6" [deckMode]="true" />
+  </div>
+
   @if (coursesVisible()) {
     <app-courses-catalog [limitCount]="3" />
   }
 
-  <app-worksheets-catalog [limitCount]="6" />
-
-  <section id="iq-assessment" class="iq-section" aria-labelledby="iq-heading">
-    <div class="hero-card">
+  <section id="iq-assessment" class="iq-section anchor-section" aria-labelledby="iq-heading">
+    <div class="hero-card" appSpotlight>
       <div class="hero-brand-row">
         <app-brand-logo size="lg" />
         <div>
-          <h1 id="iq-heading">اختبار الذكاء وتحليل الشخصية (من عمر <bdi>25</bdi> لما فوق <bdi>40</bdi> عام)</h1>
+          <h2 id="iq-heading">اختبار الذكاء وتحليل الشخصية (من عمر <bdi>25</bdi> لما فوق <bdi>40</bdi> عام)</h2>
           <p class="hero-sub">
             تقييم علمي متدرج عبر <bdi>4</bdi> مراحل مستقلة وتحليل شامل لـ <bdi>10</bdi> صفات شخصية فور التسليم
           </p>
@@ -18,13 +127,13 @@
       </div>
 
       @if (isLoggedIn()) {
-        <a routerLink="/dashboard" class="btn hero-cta">الانتقال للوحة التحكم وبدء الاختبار</a>
+        <a routerLink="/dashboard" class="btn btn-primary">الانتقال للوحة التحكم وبدء الاختبار</a>
       }
     </div>
 
     <div class="modules-sealed-grid">
       @for (mod of modules; track mod.section) {
-        <div class="card sealed-card">
+        <div class="card sealed-card" appSpotlight>
           <div class="sealed-head">
             <strong>{{ mod.ordinal }}: {{ mod.title }}</strong>
             <span class="sealed-tag">تُفتح عند البدء</span>
@@ -35,7 +144,7 @@
     </div>
 
     <div class="landing-grid">
-      <div class="card auth-card">
+      <div class="card auth-card" appSpotlight>
         @if (isLoggedIn()) {
           <div class="signed-in-box">
             <h3>أنت مسجل الدخول حالياً</h3>

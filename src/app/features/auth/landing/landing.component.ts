@@ -14,6 +14,7 @@ import { CourseApiService } from '../../../core/services/course-api.service';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
+import { SpotlightDirective } from '../../../shared/directives/spotlight.directive';
 import { CoursesCatalogComponent } from '../../courses/courses-catalog/courses-catalog.component';
 import { EXAM_MODULES } from '../../exam/exam-runner/exam-modules.config';
 import { WorksheetsCatalogComponent } from '../../worksheets/worksheets-catalog/worksheets-catalog.component';
@@ -27,6 +28,7 @@ type AuthTab = 'register' | 'login';
     RouterLink,
     AlertBannerComponent,
     BrandLogoComponent,
+    SpotlightDirective,
     CoursesCatalogComponent,
     WorksheetsCatalogComponent
   ],
@@ -91,6 +93,13 @@ export class LandingComponent implements OnInit {
   switchTab(tab: AuthTab): void {
     this.activeTab.set(tab);
     this.errorMessage.set('');
+  }
+
+  scrollToSection(sectionId: string): void {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   onDateOfBirthInput(event: Event): void {

@@ -36,6 +36,6 @@ export class ThemeService {
     } catch {
       // Ignore storage errors.
     }
-    return 'light';
+    return 'dark';
   }
 }

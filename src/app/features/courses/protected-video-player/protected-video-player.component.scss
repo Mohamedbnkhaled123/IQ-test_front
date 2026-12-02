@@ -127,7 +127,7 @@
 
 .seek-slider {
   flex: 1;
-  accent-color: var(--silver-bright);
+  accent-color: var(--color-gold);
   cursor: pointer;
 }
 
@@ -178,14 +178,14 @@
 
 .ctrl-primary,
 .rate-btn.active {
-  background: var(--silver-bright);
+  background: var(--color-gold);
   color: var(--pdf-navy-deep);
-  border-color: var(--silver-bright);
+  border-color: var(--color-gold);
 }
 
 .vol-slider {
   width: 76px;
-  accent-color: var(--silver-bright);
+  accent-color: var(--color-gold);
   cursor: pointer;
 }
 

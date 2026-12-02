@@ -84,15 +84,152 @@
 }
 
 .pill-btn.active {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--text-on-primary);
+  background: var(--color-gold-soft);
+  border-color: var(--color-gold-line);
+  color: var(--color-gold);
+}
+
+.deck-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding-block: var(--space-xl) var(--space-lg);
+  cursor: pointer;
+}
+
+.fan-deck {
+  position: relative;
+  width: 100%;
+  height: 248px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deck-card {
+  position: absolute;
+  width: 215px;
+  height: 226px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  transition: transform 480ms var(--ease-spring), border-color 220ms ease;
+}
+
+.deck-card[data-pos='0'] {
+  transform: translateX(68px) rotate(7deg) scale(0.93);
+  z-index: 1;
+}
+
+.deck-card[data-pos='1'] {
+  transform: translateX(0) rotate(0deg) scale(1);
+  z-index: 3;
+  border-color: var(--color-gold-line);
+}
+
+.deck-card[data-pos='2'] {
+  transform: translateX(-68px) rotate(-7deg) scale(0.93);
+  z-index: 2;
+}
+
+.deck-stage:hover .deck-card[data-pos='0'],
+.deck-stage.is-spot-active .deck-card[data-pos='0'] {
+  transform: translateX(138px) rotate(9deg) translateY(-6px);
+}
+
+.deck-stage:hover .deck-card[data-pos='1'],
+.deck-stage.is-spot-active .deck-card[data-pos='1'] {
+  transform: translateY(-12px) scale(1.04);
+}
+
+.deck-stage:hover .deck-card[data-pos='2'],
+.deck-stage.is-spot-active .deck-card[data-pos='2'] {
+  transform: translateX(-138px) rotate(-9deg) translateY(-6px);
+}
+
+.deck-thumb {
+  height: 98px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-strong);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deck-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.deck-fallback {
+  padding: 0.35rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.deck-card-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.deck-card-foot strong {
+  font-size: 0.84rem;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.deck-card-foot span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.deck-cta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.deck-hint {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-gold);
 }
 
 .sheets-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-md);
+}
+
+.sheet-pop {
+  opacity: 0;
+  transform: translateY(18px) scale(0.96);
+  animation: sheetReveal 460ms var(--ease-spring) forwards;
+}
+
+@keyframes sheetReveal {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .sheet-card {
@@ -189,6 +326,9 @@
 .more-wrap {
   display: flex;
   justify-content: center;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
   padding-block-start: var(--space-xs);
 }
 
@@ -204,6 +344,29 @@
 }
 
 @media (max-width: 640px) {
+  .deck-card {
+    width: 174px;
+    height: 204px;
+  }
+
+  .deck-card[data-pos='0'] {
+    transform: translateX(42px) rotate(6deg) scale(0.92);
+  }
+
+  .deck-card[data-pos='2'] {
+    transform: translateX(-42px) rotate(-6deg) scale(0.92);
+  }
+
+  .deck-stage:hover .deck-card[data-pos='0'],
+  .deck-stage.is-spot-active .deck-card[data-pos='0'] {
+    transform: translateX(64px) rotate(8deg) translateY(-4px);
+  }
+
+  .deck-stage:hover .deck-card[data-pos='2'],
+  .deck-stage.is-spot-active .deck-card[data-pos='2'] {
+    transform: translateX(-64px) rotate(-8deg) translateY(-4px);
+  }
+
   .sheets-grid,
   .sheet-actions {
     grid-template-columns: 1fr;
