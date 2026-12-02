@@ -10,6 +10,13 @@ export const routes: Routes = [
       import('./features/auth/landing/landing.component').then((m) => m.LandingComponent)
   },
   {
+    path: 'iq-test',
+    loadComponent: () =>
+      import('./features/auth/iq-test-register/iq-test-register.component').then(
+        (m) => m.IqTestRegisterComponent
+      )
+  },
+  {
     path: 'worksheets',
     loadComponent: () =>
       import('./features/worksheets/worksheets-page/worksheets-page.component').then(

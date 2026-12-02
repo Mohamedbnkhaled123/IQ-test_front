@@ -12,10 +12,11 @@ import { CourseApiService } from '../../../core/services/course-api.service';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import { SpotlightDirective } from '../../../shared/directives/spotlight.directive';
 
 @Component({
   selector: 'app-courses-catalog',
-  imports: [RouterLink, AlertBannerComponent, LoadingSpinnerComponent],
+  imports: [RouterLink, AlertBannerComponent, LoadingSpinnerComponent, SpotlightDirective],
   templateUrl: './courses-catalog.component.html',
   styleUrl: './courses-catalog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -24,6 +25,7 @@ export class CoursesCatalogComponent implements OnInit {
   private readonly courseApi = inject(CourseApiService);
 
   readonly limitCount = input<number>(0);
+  readonly compactMode = input<boolean>(false);
 
   readonly allCourses = this.courseApi.courses;
   readonly loading = signal<boolean>(true);

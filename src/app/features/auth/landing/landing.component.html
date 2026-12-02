@@ -1,263 +1,106 @@
 <div class="page-container landing-stack">
-  <section class="kinetic-hero" aria-labelledby="main-hero-heading">
-    <div class="hero-copy">
-      <p class="hero-kicker hero-enter">
-        منصة تقييم معرفي وتنمية مهارات · للبالغين وأولياء الأمور
-      </p>
-
-      <h1 id="main-hero-heading" class="hero-headline hero-enter delay-1">
-        اختبار ذكاء وتحليل شخصية <span class="gold-underline">بمعايير علمية دقيقة</span>
-      </h1>
-
-      <p class="hero-lead hero-enter delay-2">
-        تقييم معرفي من <bdi>4</bdi> مراحل سرّية للبالغين (<bdi>25–40+</bdi> عام) مع تقرير فوري لـ <bdi>10</bdi> صفات شخصية، ومكتبة شيتات تدريبية للأطفال (<bdi>3–12</bdi> سنة).
-      </p>
-
-      <div class="hero-cta-row hero-enter delay-3">
-        @if (isLoggedIn()) {
-          <a routerLink="/dashboard" class="btn btn-primary hero-btn">
-            <span>الانتقال للوحة التحكم وبدء الاختبار</span>
-          </a>
-        } @else {
-          <button type="button" class="btn btn-primary hero-btn" (click)="scrollToSection('iq-assessment')">
-            <span>ابدأ اختبار الذكاء</span>
-          </button>
-        }
-        <button type="button" class="btn btn-secondary hero-btn" (click)="scrollToSection('worksheets-section')">
-          <span>تصفح مكتبة الشيتات</span>
-        </button>
-      </div>
-
-      <div class="hero-metrics hero-enter delay-3">
-        <div class="metric-cell">
-          <strong class="tabular-num"><bdi>70–145</bdi></strong>
-          <span>مقياس الذكاء المعتمد</span>
-        </div>
-        <div class="metric-cell">
-          <strong class="tabular-num"><bdi>4</bdi> مراحل</strong>
-          <span>سرّية بمؤقت مستقل</span>
-        </div>
-        <div class="metric-cell">
-          <strong class="tabular-num"><bdi>10</bdi> صفات</strong>
-          <span>تقرير شخصية فوري</span>
-        </div>
-        <div class="metric-cell">
-          <strong class="tabular-num"><bdi>21</bdi> باقة</strong>
-          <span>شيتات أطفال <bdi>3–12</bdi></span>
-        </div>
-      </div>
+  <section class="home-band home-band--assessment" aria-labelledby="main-hero-heading">
+    <div class="band-marker">
+      <span class="band-index tabular-num"><bdi>01</bdi></span>
+      <span class="band-title">اختبار تحديد المستوى والذكاء</span>
+      <span class="band-rule" aria-hidden="true"></span>
+      <span class="band-audience">للبالغين · <bdi>25–40+</bdi> عام</span>
     </div>
 
-    <div class="card gateway-card hero-enter delay-2" appSpotlight>
-      <div class="gateway-head">
-        <div>
-          <h2>مسارات المنصة</h2>
-          <p>انتقل مباشرة إلى التقييم المعرفي أو الشيتات أو الكورسات</p>
+    <div class="kinetic-hero">
+      <div class="hero-copy">
+        <p class="hero-kicker hero-enter">
+          تقييم معرفي معتمد · تسجيل سريع بدون كلمة سر
+        </p>
+
+        <h1 id="main-hero-heading" class="hero-headline hero-enter delay-1">
+          اختبار تحديد المستوى والذكاء <span class="gold-underline">بمعايير علمية دقيقة</span>
+        </h1>
+
+        <p class="hero-lead hero-enter delay-2">
+          خُض تقييماً معرفياً متدرجاً من <bdi>4</bdi> مراحل سرّية بمؤقت مستقل لكل سؤال، واحصل فور التسليم على درجة الذكاء المعتمد وتقرير تحليل لـ <bdi>10</bdi> صفات شخصية.
+        </p>
+
+        <div class="hero-cta-row hero-enter delay-3">
+          @if (isLoggedIn()) {
+            <a routerLink="/dashboard" class="btn btn-primary hero-btn">
+              <span>المتابعة لخوض اختبار تحديد المستوى</span>
+            </a>
+          } @else {
+            <a routerLink="/iq-test" class="btn btn-primary hero-btn">
+              <span>ابدأ اختبار تحديد المستوى</span>
+            </a>
+          }
         </div>
-        <app-brand-logo size="sm" />
+
+        <div class="hero-metrics hero-enter delay-3">
+          <div class="metric-cell">
+            <strong class="tabular-num"><bdi>70–145</bdi></strong>
+            <span>مقياس الذكاء المعتمد</span>
+          </div>
+          <div class="metric-cell">
+            <strong class="tabular-num"><bdi>4</bdi> مراحل</strong>
+            <span>سرّية بمؤقت مستقل</span>
+          </div>
+          <div class="metric-cell">
+            <strong class="tabular-num"><bdi>10</bdi> صفات</strong>
+            <span>تقرير شخصية فوري</span>
+          </div>
+        </div>
       </div>
 
-      <div class="pillar-list">
-        <button type="button" class="pillar-item" (click)="scrollToSection('iq-assessment')">
-          <span class="pillar-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-          </span>
-          <span class="pillar-copy">
-            <strong>اختبار الذكاء وتحليل الشخصية</strong>
-            <span>للبالغين <bdi>25–40+</bdi> · <bdi>4</bdi> مراحل سرّية تُفتح عند البدء</span>
-          </span>
-        </button>
+      <div class="stages-panel hero-enter delay-2" appSpotlight>
+        <div class="stages-head">
+          <div>
+            <h2>مراحل الاختبار</h2>
+            <p>الأسئلة سرّية ومغلقة ولا تُفتح إلا عند بدء الجلسة</p>
+          </div>
+          <app-brand-logo size="sm" />
+        </div>
 
-        <button type="button" class="pillar-item" (click)="scrollToSection('worksheets-section')">
-          <span class="pillar-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg>
-          </span>
-          <span class="pillar-copy">
-            <strong>مكتبة الشيتات التدريبية (<bdi>3–12</bdi> سنة)</strong>
-            <span><bdi>21</bdi> باقة مصنّفة حسب العمر والمستوى مع معاينة مجانية</span>
-          </span>
-        </button>
+        <div class="sealed-list">
+          @for (mod of modules; track mod.section) {
+            <div class="sealed-row">
+              <div class="sealed-info">
+                <span class="sealed-ordinal">{{ mod.ordinal }}</span>
+                <strong class="sealed-title">{{ mod.title }}</strong>
+              </div>
+              <div class="sealed-meta">
+                <span class="sealed-duration">{{ mod.durationLabel }}</span>
+                <span class="sealed-tag">مغلق حتى البدء</span>
+              </div>
+            </div>
+          }
+        </div>
 
-        @if (coursesVisible()) {
-          <a routerLink="/courses" class="pillar-item">
-            <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /><path d="m10 8 5 3-5 3z" /><path d="M8 21h8M12 17v4" /></svg>
-            </span>
-            <span class="pillar-copy">
-              <strong>الكورسات والمحاضرات المحمية</strong>
-              <span>محاضرات مجانية ومدفوعة بمشغّل مخصص وعلامة مائية</span>
-            </span>
-          </a>
-        }
-      </div>
-
-      <p class="gateway-footnote">
-        الأسئلة محمية وتُفتح فقط عند بدء الجلسة · تسجيل سريع بدون كلمة سر
-      </p>
-    </div>
-  </section>
-
-  <div id="worksheets-section" class="anchor-section">
-    <app-worksheets-catalog [limitCount]="6" [deckMode]="true" />
-  </div>
-
-  @if (coursesVisible()) {
-    <app-courses-catalog [limitCount]="3" />
-  }
-
-  <section id="iq-assessment" class="iq-section anchor-section" aria-labelledby="iq-heading">
-    <header class="section-intro">
-      <div>
-        <span class="section-kicker">التقييم المعرفي للبالغين · <bdi>25–40+</bdi> عام</span>
-        <h2 id="iq-heading">اختبار الذكاء وتحليل الشخصية</h2>
-        <p class="section-sub">
-          أربع مراحل مستقلة بمؤقت لكل سؤال، وتقرير فوري يوضح درجة الذكاء و<bdi>10</bdi> صفات شخصية عند التسليم
+        <p class="stages-footnote">
+          ينقلك زر البدء مباشرة إلى صفحة التسجيل المخصصة لاختبار الذكاء
         </p>
       </div>
-
-      @if (isLoggedIn()) {
-        <a routerLink="/dashboard" class="btn btn-primary">الانتقال للوحة التحكم</a>
-      }
-    </header>
-
-    <div class="modules-sealed-grid">
-      @for (mod of modules; track mod.section) {
-        <div class="card sealed-card" appSpotlight>
-          <div class="sealed-top">
-            <span class="sealed-ordinal">{{ mod.ordinal }}</span>
-            <span class="sealed-tag">مغلق حتى البدء</span>
-          </div>
-          <strong class="sealed-title">{{ mod.title }}</strong>
-          <span class="sealed-duration">{{ mod.durationLabel }}</span>
-        </div>
-      }
-    </div>
-
-    <div class="landing-grid">
-      <div class="card auth-card" appSpotlight>
-        @if (isLoggedIn()) {
-          <div class="signed-in-box">
-            <h3>أنت مسجل الدخول حالياً</h3>
-            <p>يمكنك متابعة اختباراتك أو بدء جلسة تقييم جديدة مباشرة من لوحة التحكم.</p>
-            <a routerLink="/dashboard" class="btn btn-primary full-btn">الذهاب إلى لوحة التحكم</a>
-          </div>
-        } @else {
-          <h3>بيانات المفحوص (دخول بدون كلمة سر)</h3>
-
-          <div class="tab-bar" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              class="tab-btn"
-              [class.active]="activeTab() === 'register'"
-              (click)="switchTab('register')"
-            >
-              تسجيل بيانات جديد
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="tab-btn"
-              [class.active]="activeTab() === 'login'"
-              (click)="switchTab('login')"
-            >
-              دخول سريع (مسجل مسبقاً)
-            </button>
-          </div>
-
-          <app-alert-banner type="danger" [message]="errorMessage()" />
-
-          @if (activeTab() === 'register') {
-            <form [formGroup]="registerForm" (ngSubmit)="submitRegister()">
-              <div class="form-field">
-                <label for="reg-name">الاسم الكامل</label>
-                <input id="reg-name" type="text" class="form-control" formControlName="name" placeholder="اكتب اسمك ثلاثياً" />
-              </div>
-
-              <div class="form-field">
-                <label for="reg-phone">رقم التليفون</label>
-                <input id="reg-phone" type="tel" class="form-control" formControlName="phone" placeholder="01xxxxxxxxx" />
-              </div>
-
-              <div class="dob-row">
-                <div class="form-field">
-                  <label for="reg-dob">تاريخ الميلاد</label>
-                  <input
-                    id="reg-dob"
-                    type="date"
-                    class="form-control"
-                    formControlName="dateOfBirth"
-                    (input)="onDateOfBirthInput($event)"
-                  />
-                </div>
-                <div class="age-box">
-                  <span class="age-label">العمر الزمني</span>
-                  <strong class="age-value tabular-num">
-                    @if (calculatedAge() !== null) {
-                      {{ calculatedAge() }} سنة
-                    } @else {
-                      —
-                    }
-                  </strong>
-                </div>
-              </div>
-
-              <div class="form-field">
-                <label for="reg-occupation">المهنة</label>
-                <input id="reg-occupation" type="text" class="form-control" formControlName="occupation" placeholder="مهندس / طبيب / مدير" />
-              </div>
-
-              <div class="form-field">
-                <label for="reg-hobbies">الهوايات</label>
-                <input id="reg-hobbies" type="text" class="form-control" formControlName="hobbies" placeholder="القراءة، الشطرنج، الرياضة" />
-              </div>
-
-              <div class="form-field">
-                <label for="reg-iq">ما تصنيفك لذكائك؟</label>
-                <select id="reg-iq" class="form-control" formControlName="selfIqRating">
-                  @for (rating of iqRatings; track rating) {
-                    <option [value]="rating">{{ rating }}</option>
-                  }
-                </select>
-              </div>
-
-              <button type="submit" class="btn btn-primary full-btn" [disabled]="loading()">
-                {{ loading() ? 'جاري التسجيل...' : 'تسجيل والمتابعة للاختبار' }}
-              </button>
-            </form>
-          } @else {
-            <form [formGroup]="loginForm" (ngSubmit)="submitLogin()">
-              <div class="form-field">
-                <label for="login-name">الاسم</label>
-                <input id="login-name" type="text" class="form-control" formControlName="name" placeholder="الاسم المسجل" />
-              </div>
-
-              <div class="form-field">
-                <label for="login-phone">رقم التليفون</label>
-                <input id="login-phone" type="tel" class="form-control" formControlName="phone" placeholder="01xxxxxxxxx" />
-              </div>
-
-              <button type="submit" class="btn btn-primary full-btn" [disabled]="loading()">
-                {{ loading() ? 'جاري الدخول...' : 'دخول إلى لوحة التحكم' }}
-              </button>
-            </form>
-          }
-        }
-      </div>
-
-      <div class="card rules-card">
-        <div class="rules-head">
-          <h3>ضوابط الجلسة ونتيجة التقرير</h3>
-          <span class="rules-meta">الأسئلة محمية وتُفتح فقط عند بدء الجلسة</span>
-        </div>
-
-        <ul class="rules-list">
-          <li>الأسئلة سرّية ومُقسمة إلى <bdi>4</bdi> مراحل مستقلة بمؤقت زمني خاص لكل سؤال</li>
-          <li>لا يمكن الرجوع للسؤال السابق بعد تخطيه لضمان دقة القياس المعرفي</li>
-          <li>مقياس الذكاء المعتمد (<bdi>70–145</bdi>) مع عرض درجات الأقسام الثلاثة</li>
-          <li>تقرير تحليل شخصية فوري يشمل <bdi>10</bdi> صفات أساسية فور التسليم</li>
-        </ul>
-      </div>
     </div>
   </section>
+
+  <section id="worksheets-section" class="home-band home-band--worksheets" aria-label="قسم مكتبة الشيتات التدريبية">
+    <div class="band-marker">
+      <span class="band-index tabular-num"><bdi>02</bdi></span>
+      <span class="band-title">مكتبة الشيتات التدريبية</span>
+      <span class="band-rule" aria-hidden="true"></span>
+      <span class="band-audience">للأطفال · <bdi>3–12</bdi> سنة</span>
+    </div>
+
+    <app-worksheets-catalog [limitCount]="6" [deckMode]="true" />
+  </section>
+
+  @if (coursesVisible()) {
+    <section id="courses-section" class="home-band home-band--courses" aria-label="قسم المحاضرات والكورسات">
+      <div class="band-marker">
+        <span class="band-index tabular-num"><bdi>03</bdi></span>
+        <span class="band-title">المحاضرات والكورسات</span>
+        <span class="band-rule" aria-hidden="true"></span>
+        <span class="band-audience">محاضرات مسجّلة ومحمية</span>
+      </div>
+
+      <app-courses-catalog [limitCount]="3" [compactMode]="true" />
+    </section>
+  }
 </div>

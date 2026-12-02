@@ -1,52 +1,65 @@
-<section class="catalog-section" aria-labelledby="worksheets-heading">
+<section class="catalog-section" [class.is-deck-mode]="deckMode()" aria-labelledby="worksheets-heading">
   <header class="section-intro">
     <div>
-      <span class="section-kicker">تنمية مهارات الأطفال · من <bdi>3</bdi> إلى <bdi>12</bdi> سنة</span>
+      @if (!deckMode()) {
+        <span class="section-kicker">تنمية مهارات الأطفال · من <bdi>3</bdi> إلى <bdi>12</bdi> سنة</span>
+      }
       <h2 id="worksheets-heading">مكتبة الشيتات التدريبية</h2>
       <p class="banner-sub">
-        تصفّح حسب الفئة العمرية والمستوى ونوع التمرين مع معاينة مجانية قبل الشراء
+        @if (deckMode()) {
+          اضغط لعرض أول <bdi>6</bdi> باقات تدريبية، أو انتقل إلى صفحة الشيتات لتصفّح جميع الباقات والتفاصيل
+        } @else {
+          تصفّح حسب الفئة العمرية والمستوى ونوع التمرين مع معاينة مجانية قبل الشراء
+        }
       </p>
     </div>
 
-    <span class="catalog-count tabular-num"><bdi>{{ totalCount() }}</bdi> باقة تدريبية</span>
+    <div class="intro-aside">
+      <span class="catalog-count tabular-num"><bdi>{{ totalCount() }}</bdi> باقة تدريبية</span>
+      @if (deckMode()) {
+        <a routerLink="/worksheets" class="btn btn-secondary">صفحة الشيتات الكاملة</a>
+      }
+    </div>
   </header>
 
-  <div class="card filter-card">
-    <div class="filter-row">
-      <span class="filter-label">العمر والمستوى:</span>
-      <div class="filter-pills">
-        <button type="button" class="pill-btn" [class.active]="selectedLevel() === ''" (click)="setLevel('')">الكل</button>
-        <button type="button" class="pill-btn" [class.active]="selectedLevel() === 'level_1'" (click)="setLevel('level_1')">
-          <bdi>3–6</bdi> سنوات (المستوى 1)
-        </button>
-        <button type="button" class="pill-btn" [class.active]="selectedLevel() === 'level_2'" (click)="setLevel('level_2')">
-          <bdi>6–9</bdi> سنوات (المستوى 2)
-        </button>
-        <button type="button" class="pill-btn" [class.active]="selectedLevel() === 'level_3'" (click)="setLevel('level_3')">
-          <bdi>9–12</bdi> سنة (المستوى 3)
-        </button>
+  @if (!deckMode()) {
+    <div class="card filter-card">
+      <div class="filter-row">
+        <span class="filter-label">العمر والمستوى:</span>
+        <div class="filter-pills">
+          <button type="button" class="pill-btn" [class.active]="selectedLevel() === ''" (click)="setLevel('')">الكل</button>
+          <button type="button" class="pill-btn" [class.active]="selectedLevel() === 'level_1'" (click)="setLevel('level_1')">
+            <bdi>3–6</bdi> سنوات (المستوى 1)
+          </button>
+          <button type="button" class="pill-btn" [class.active]="selectedLevel() === 'level_2'" (click)="setLevel('level_2')">
+            <bdi>6–9</bdi> سنوات (المستوى 2)
+          </button>
+          <button type="button" class="pill-btn" [class.active]="selectedLevel() === 'level_3'" (click)="setLevel('level_3')">
+            <bdi>9–12</bdi> سنة (المستوى 3)
+          </button>
+        </div>
       </div>
-    </div>
 
-    <div class="filter-row">
-      <span class="filter-label">نوع التمرين:</span>
-      <div class="filter-pills">
-        <button type="button" class="pill-btn" [class.active]="selectedCategory() === ''" (click)="setCategory('')">الكل</button>
-        <button type="button" class="pill-btn" [class.active]="selectedCategory() === 'all_skills'" (click)="setCategory('all_skills')">
-          باقة كل المهارات
-        </button>
-        <button type="button" class="pill-btn" [class.active]="selectedCategory() === 'visual_perception'" (click)="setCategory('visual_perception')">
-          إدراك بصري وتركيز
-        </button>
-        <button type="button" class="pill-btn" [class.active]="selectedCategory() === 'pre_writing'" (click)="setCategory('pre_writing')">
-          تأسيس وما قبل الكتابة
-        </button>
-        <button type="button" class="pill-btn" [class.active]="selectedCategory() === 'academic'" (click)="setCategory('academic')">
-          مهارات أكاديمية
-        </button>
+      <div class="filter-row">
+        <span class="filter-label">نوع التمرين:</span>
+        <div class="filter-pills">
+          <button type="button" class="pill-btn" [class.active]="selectedCategory() === ''" (click)="setCategory('')">الكل</button>
+          <button type="button" class="pill-btn" [class.active]="selectedCategory() === 'all_skills'" (click)="setCategory('all_skills')">
+            باقة كل المهارات
+          </button>
+          <button type="button" class="pill-btn" [class.active]="selectedCategory() === 'visual_perception'" (click)="setCategory('visual_perception')">
+            إدراك بصري وتركيز
+          </button>
+          <button type="button" class="pill-btn" [class.active]="selectedCategory() === 'pre_writing'" (click)="setCategory('pre_writing')">
+            تأسيس وما قبل الكتابة
+          </button>
+          <button type="button" class="pill-btn" [class.active]="selectedCategory() === 'academic'" (click)="setCategory('academic')">
+            مهارات أكاديمية
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  }
 
   <app-alert-banner type="danger" [message]="errorMessage()" />
 
@@ -64,7 +77,7 @@
       appSpotlight
       role="button"
       tabindex="0"
-      aria-label="اضغط لفتح 6 شيتات تدريبية"
+      aria-label="اضغط لعرض أول 6 شيتات تدريبية"
       (click)="openDeck()"
       (keydown.enter)="openDeck()"
       (keydown.space)="$event.preventDefault(); openDeck()"
@@ -94,8 +107,8 @@
       </div>
 
       <div class="deck-cta-bar">
-        <span class="badge badge-gold tabular-num">{{ matchedSheets().length }} باقة جاهزة</span>
-        <span class="deck-hint">اضغط على الرزمة لفتح <bdi>6</bdi> شيتات بانسيابية</span>
+        <span class="badge badge-gold tabular-num">{{ totalCount() }} باقة جاهزة</span>
+        <span class="deck-hint">اضغط على الرزمة لعرض أول <bdi>6</bdi> شيتات تدريبية</span>
       </div>
     </div>
   } @else {
@@ -138,35 +151,46 @@
 
           <p class="sheet-desc">{{ sheet.description }}</p>
 
-          <div class="sheet-actions">
-            <button type="button" class="btn btn-secondary" (click)="openPreview(sheet)">
-              معاينة مجانية
-            </button>
-            <button type="button" class="btn btn-primary" (click)="openPreview(sheet)">
-              @if (sheet.price > 0) {
-                <span>تفاصيل النسخة الكاملة ({{ sheet.price }} ج.م)</span>
-              } @else {
-                <span>عرض التفاصيل</span>
-              }
-            </button>
-          </div>
+          @if (deckMode()) {
+            <div class="sheet-actions sheet-actions--single">
+              <a
+                [routerLink]="['/worksheets']"
+                [queryParams]="{ sheet: sheet._id }"
+                class="btn btn-primary"
+              >
+                @if (sheet.price > 0) {
+                  <span>التفاصيل والمعاينة ({{ sheet.price }} ج.م)</span>
+                } @else {
+                  <span>التفاصيل والمعاينة</span>
+                }
+              </a>
+            </div>
+          } @else {
+            <div class="sheet-actions">
+              <button type="button" class="btn btn-secondary" (click)="openPreview(sheet)">
+                معاينة مجانية
+              </button>
+              <button type="button" class="btn btn-primary" (click)="openPreview(sheet)">
+                @if (sheet.price > 0) {
+                  <span>تفاصيل النسخة الكاملة ({{ sheet.price }} ج.م)</span>
+                } @else {
+                  <span>عرض التفاصيل</span>
+                }
+              </button>
+            </div>
+          }
         </article>
       }
     </div>
 
     @if (deckMode()) {
       <div class="more-wrap">
-        @if (remainingCount() > 0) {
-          <button type="button" class="btn btn-primary" (click)="expandAllInDeck()">
-            عرض المزيد (<bdi>{{ remainingCount() }}</bdi> شيت إضافي)
-          </button>
-        }
-        <button type="button" class="btn btn-secondary" (click)="collapseDeck()">
-          طيّ الرزمة
-        </button>
-        <a routerLink="/worksheets" class="btn btn-secondary">
-          صفحة المكتبة الكاملة
+        <a routerLink="/worksheets" class="btn btn-primary">
+          عرض كل الشيتات والتفاصيل (<bdi>{{ totalCount() }}</bdi> باقة)
         </a>
+        <button type="button" class="btn btn-secondary" (click)="collapseDeck()">
+          طيّ العرض
+        </button>
       </div>
     } @else if (limitCount() > 0 && totalCount() > limitCount()) {
       <div class="more-wrap">
@@ -177,7 +201,7 @@
     }
   }
 
-  @if (activePreview(); as selected) {
+  @if (!deckMode() && activePreview(); as selected) {
     <app-worksheet-preview-modal [sheet]="selected" (closed)="closePreview()" />
   }
 </section>

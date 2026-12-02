@@ -16,7 +16,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           void router.navigate(['/admin/login']);
         } else if (!req.url.startsWith('/api/auth')) {
           authApi.logoutUser();
-          void router.navigate(['/']);
+          void router.navigate(['/iq-test']);
         }
       }
       return throwError(() => err);

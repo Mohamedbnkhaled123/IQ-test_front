@@ -33,9 +33,21 @@
   font-size: 0.9375rem;
 }
 
+.intro-aside {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
 .catalog-count {
   font-size: 0.8125rem;
   color: var(--text-muted);
+}
+
+.is-deck-mode .deck-stage,
+.is-deck-mode .sheet-card {
+  background: var(--bg-subtle);
 }
 
 .filter-card {
@@ -310,6 +322,10 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--space-xs);
   margin-block-start: auto;
+}
+
+.sheet-actions--single {
+  grid-template-columns: 1fr;
 }
 
 .sheet-actions .btn {

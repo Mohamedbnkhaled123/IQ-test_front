@@ -131,7 +131,7 @@ export class CourseDetailPageComponent implements OnInit {
     const c = this.course();
     if (!c) return;
     if (!this.isLoggedIn()) {
-      void this.router.navigate(['/'], { queryParams: { returnUrl: `/courses/${c.slug}` } });
+      void this.router.navigate(['/iq-test'], { queryParams: { returnUrl: `/courses/${c.slug}` } });
       return;
     }
     this.showSubscribeModal.set(true);

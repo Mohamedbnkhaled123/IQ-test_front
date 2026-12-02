@@ -1,15 +1,25 @@
-<section class="courses-section" aria-labelledby="courses-heading">
+<section
+  class="courses-section"
+  [class.is-compact]="compactMode()"
+  aria-labelledby="courses-heading"
+>
   <header class="section-intro">
     <div>
-      <span class="section-kicker">التعليم المرئي المحمي</span>
-      <h2 id="courses-heading">الكورسات والمحاضرات التدريبية</h2>
+      @if (!compactMode()) {
+        <span class="section-kicker">التعليم المرئي المحمي</span>
+      }
+      <h2 id="courses-heading">المحاضرات والكورسات التدريبية</h2>
       <p class="banner-sub">
-        شاهد المحاضرات المجانية مباشرة أو اشترك لفتح الكورس بالكامل
+        @if (compactMode()) {
+          تصفّح المحاضرات المتاحة بصورة مبسطة، واضغط على أي كورس لفتح صفحته وتفاصيل المحاضرات
+        } @else {
+          شاهد المحاضرات المجانية مباشرة أو اشترك لفتح الكورس بالكامل
+        }
       </p>
     </div>
 
-    @if (limitCount() > 0 && totalCount() > 0) {
-      <a routerLink="/courses" class="btn btn-secondary">عرض جميع الكورسات</a>
+    @if ((limitCount() > 0 || compactMode()) && totalCount() > 0) {
+      <a routerLink="/courses" class="btn btn-secondary">عرض جميع المحاضرات والكورسات</a>
     }
   </header>
 
@@ -17,16 +27,16 @@
 
   @if (loading()) {
     <div class="card">
-      <app-loading-spinner label="جاري تحميل الكورسات..." />
+      <app-loading-spinner label="جاري تحميل المحاضرات والكورسات..." />
     </div>
   } @else if (visibleCourses().length === 0) {
     <div class="card empty-card">
-      <p>لا توجد كورسات مفعّلة متاحة حالياً.</p>
+      <p>لا توجد محاضرات أو كورسات مفعّلة متاحة حالياً.</p>
     </div>
   } @else {
     <div class="courses-grid">
       @for (course of visibleCourses(); track course._id) {
-        <article class="card course-card">
+        <article class="card course-card" appSpotlight>
           <div class="cover-wrap">
             @if (!brokenCovers()[course._id] && course.coverImageUrl) {
               <img
@@ -47,10 +57,12 @@
               @if (course.isEnrolled) {
                 <span class="badge badge-success">مشترك بالفعل</span>
               }
-              @if (course.freeLectureCount > 0) {
+              @if (!compactMode() && course.freeLectureCount > 0) {
                 <span class="badge badge-info">يحتوي على محاضرات مجانية</span>
+              } @else if (compactMode() && course.freeLectureCount > 0) {
+                <span class="badge badge-gold">معاينة مجانية</span>
               }
-              <span class="badge badge-info tabular-num">{{ course.lectureCount }} محاضرة</span>
+              <span class="badge badge-info tabular-num"><bdi>{{ course.lectureCount }}</bdi> محاضرة</span>
             </div>
 
             <h3>{{ course.title }}</h3>
@@ -63,13 +75,13 @@
             <div class="price-box">
               @if (course.price > 0) {
                 <span class="price-label">سعر الاشتراك</span>
-                <strong class="tabular-num">{{ course.price }} ج.م</strong>
+                <strong class="tabular-num"><bdi>{{ course.price }}</bdi> ج.م</strong>
               } @else {
-                <span class="badge badge-success">كورس مجاني</span>
+                <span class="badge badge-success">مجاني</span>
               }
             </div>
             <a [routerLink]="['/courses', course.slug]" class="btn btn-primary">
-              {{ course.isEnrolled ? 'متابعة المشاهدة' : 'عرض المحاضرات' }}
+              {{ compactMode() ? 'عرض التفاصيل' : (course.isEnrolled ? 'متابعة المشاهدة' : 'عرض المحاضرات') }}
             </a>
           </div>
         </article>
@@ -79,7 +91,7 @@
     @if (limitCount() > 0 && totalCount() > limitCount()) {
       <div class="more-wrap">
         <a routerLink="/courses" class="btn btn-secondary">
-          عرض كل الكورسات ({{ totalCount() }} كورس)
+          عرض كل المحاضرات والكورسات (<bdi>{{ totalCount() }}</bdi>)
         </a>
       </div>
     }

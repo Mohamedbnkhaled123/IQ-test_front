@@ -1,0 +1,201 @@
+<section class="page-container register-page" aria-labelledby="iq-register-heading">
+  <header class="register-header">
+    <div>
+      <a routerLink="/" class="back-link">العودة إلى الصفحة الرئيسية</a>
+      <span class="page-kicker">التقييم المعرفي للبالغين · <bdi>25–40+</bdi> عام</span>
+      <h1 id="iq-register-heading">التسجيل لخوض اختبار تحديد المستوى والذكاء</h1>
+      <p class="page-sub">
+        سجّل بياناتك لمرة واحدة بدون كلمة سر للمتابعة مباشرة إلى جلسة الاختبار وتقرير تحليل الشخصية
+      </p>
+    </div>
+  </header>
+
+  <div class="register-grid">
+    <div class="card auth-card" appSpotlight>
+      @if (isLoggedIn()) {
+        <div class="signed-in-box">
+          <h2>أنت مسجّل الدخول حالياً</h2>
+          @if (currentUser(); as user) {
+            <p class="signed-user">
+              مرحباً <strong>{{ user.name }}</strong>، يمكنك المتابعة مباشرة إلى لوحة التحكم وبدء الاختبار.
+            </p>
+          } @else {
+            <p class="signed-user">يمكنك المتابعة مباشرة إلى لوحة التحكم وبدء جلسة الاختبار.</p>
+          }
+          <div class="signed-actions">
+            <a routerLink="/dashboard" class="btn btn-primary full-btn">المتابعة إلى الاختبار ولوحة التحكم</a>
+            <a routerLink="/" class="btn btn-secondary full-btn">العودة للرئيسية</a>
+          </div>
+        </div>
+      } @else {
+        <h2>بيانات المفحوص (دخول بدون كلمة سر)</h2>
+
+        <div class="tab-bar" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            [class.active]="activeTab() === 'register'"
+            (click)="switchTab('register')"
+          >
+            تسجيل بيانات جديد
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            [class.active]="activeTab() === 'login'"
+            (click)="switchTab('login')"
+          >
+            دخول سريع (مسجل مسبقاً)
+          </button>
+        </div>
+
+        <app-alert-banner type="danger" [message]="errorMessage()" />
+
+        @if (activeTab() === 'register') {
+          <form [formGroup]="registerForm" (ngSubmit)="submitRegister()">
+            <div class="form-field">
+              <label for="reg-name">الاسم الكامل</label>
+              <input
+                id="reg-name"
+                type="text"
+                class="form-control"
+                formControlName="name"
+                placeholder="اكتب اسمك ثلاثياً"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="reg-phone">رقم التليفون</label>
+              <input
+                id="reg-phone"
+                type="tel"
+                class="form-control"
+                formControlName="phone"
+                placeholder="01xxxxxxxxx"
+              />
+            </div>
+
+            <div class="dob-row">
+              <div class="form-field">
+                <label for="reg-dob">تاريخ الميلاد</label>
+                <input
+                  id="reg-dob"
+                  type="date"
+                  class="form-control"
+                  formControlName="dateOfBirth"
+                  (input)="onDateOfBirthInput($event)"
+                />
+              </div>
+              <div class="age-box">
+                <span class="age-label">العمر الزمني</span>
+                <strong class="age-value tabular-num">
+                  @if (calculatedAge() !== null) {
+                    {{ calculatedAge() }} سنة
+                  } @else {
+                    —
+                  }
+                </strong>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="reg-occupation">المهنة</label>
+              <input
+                id="reg-occupation"
+                type="text"
+                class="form-control"
+                formControlName="occupation"
+                placeholder="مهندس / طبيب / مدير"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="reg-hobbies">الهوايات</label>
+              <input
+                id="reg-hobbies"
+                type="text"
+                class="form-control"
+                formControlName="hobbies"
+                placeholder="القراءة، الشطرنج، الرياضة"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="reg-iq">ما تصنيفك لذكائك؟</label>
+              <select id="reg-iq" class="form-control" formControlName="selfIqRating">
+                @for (rating of iqRatings; track rating) {
+                  <option [value]="rating">{{ rating }}</option>
+                }
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary full-btn" [disabled]="loading()">
+              {{ loading() ? 'جاري التسجيل...' : 'تسجيل والمتابعة لاختبار الذكاء' }}
+            </button>
+          </form>
+        } @else {
+          <form [formGroup]="loginForm" (ngSubmit)="submitLogin()">
+            <div class="form-field">
+              <label for="login-name">الاسم</label>
+              <input
+                id="login-name"
+                type="text"
+                class="form-control"
+                formControlName="name"
+                placeholder="الاسم المسجل"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="login-phone">رقم التليفون</label>
+              <input
+                id="login-phone"
+                type="tel"
+                class="form-control"
+                formControlName="phone"
+                placeholder="01xxxxxxxxx"
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary full-btn" [disabled]="loading()">
+              {{ loading() ? 'جاري الدخول...' : 'دخول والمتابعة للاختبار' }}
+            </button>
+          </form>
+        }
+      }
+    </div>
+
+    <aside class="info-column">
+      <div class="card rules-card">
+        <div class="rules-head">
+          <h2>ضوابط الجلسة ونتيجة التقرير</h2>
+          <span class="rules-meta">الأسئلة محمية وتُفتح فقط عند بدء الجلسة</span>
+        </div>
+
+        <ul class="rules-list">
+          <li>الأسئلة سرّية ومُقسمة إلى <bdi>4</bdi> مراحل مستقلة بمؤقت زمني خاص لكل سؤال</li>
+          <li>لا يمكن الرجوع للسؤال السابق بعد تخطيه لضمان دقة القياس المعرفي</li>
+          <li>مقياس الذكاء المعتمد (<bdi>70–145</bdi>) مع عرض درجات الأقسام الثلاثة</li>
+          <li>تقرير تحليل شخصية فوري يشمل <bdi>10</bdi> صفات أساسية فور التسليم</li>
+        </ul>
+      </div>
+
+      <div class="card stages-card">
+        <h3>مراحل الاختبار (<bdi>4</bdi> مراحل)</h3>
+        <div class="stages-list">
+          @for (mod of modules; track mod.section) {
+            <div class="stage-row">
+              <div class="stage-meta">
+                <span class="stage-ordinal">{{ mod.ordinal }}</span>
+                <strong>{{ mod.title }}</strong>
+              </div>
+              <span class="stage-duration">{{ mod.durationLabel }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

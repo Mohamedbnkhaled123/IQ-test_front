@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   WorksheetCategory,
   WorksheetDifficulty,
@@ -28,6 +28,8 @@ import { ageGroupLabel, bundleLabel, categoryLabel, difficultyLabel } from '../w
 })
 export class WorksheetsCatalogComponent implements OnInit {
   private readonly worksheetApi = inject(WorksheetApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly limitCount = input<number>(0);
   readonly deckMode = input<boolean>(false);
@@ -38,7 +40,6 @@ export class WorksheetsCatalogComponent implements OnInit {
   readonly selectedLevel = signal<WorksheetDifficulty | ''>('');
   readonly selectedCategory = signal<WorksheetCategory | ''>('');
   readonly deckExpanded = signal<boolean>(false);
-  readonly showingAllInDeck = signal<boolean>(false);
   readonly activePreview = signal<WorksheetItem | null>(null);
   readonly brokenThumbs = signal<Record<string, boolean>>({});
 
@@ -56,26 +57,27 @@ export class WorksheetsCatalogComponent implements OnInit {
     const matched = this.matchedSheets();
     if (this.deckMode()) {
       const initialCap = this.limitCount() > 0 ? this.limitCount() : 6;
-      return this.showingAllInDeck() ? matched : matched.slice(0, initialCap);
+      return matched.slice(0, initialCap);
     }
     const cap = this.limitCount();
     return cap > 0 ? matched.slice(0, cap) : matched;
   });
 
   readonly deckPreviewCards = computed<WorksheetItem[]>(() => this.matchedSheets().slice(0, 3));
-  readonly remainingCount = computed<number>(() =>
-    Math.max(0, this.matchedSheets().length - this.filteredSheets().length)
-  );
   readonly isDeckCollapsed = computed<boolean>(() => this.deckMode() && !this.deckExpanded());
   readonly totalCount = computed<number>(() => this.allSheets().length);
 
   ngOnInit(): void {
     if (this.allSheets().length > 0) {
       this.loading.set(false);
+      this.openSheetFromQueryParam();
       return;
     }
     this.worksheetApi.loadWorksheets().subscribe({
-      next: () => this.loading.set(false),
+      next: () => {
+        this.loading.set(false);
+        this.openSheetFromQueryParam();
+      },
       error: (err: unknown) => {
         this.loading.set(false);
         this.errorMessage.set(parseHttpError(err, 'تعذر تحميل مكتبة الشيتات').message);
@@ -85,26 +87,18 @@ export class WorksheetsCatalogComponent implements OnInit {
 
   setLevel(level: WorksheetDifficulty | ''): void {
     this.selectedLevel.set(level);
-    if (this.deckMode()) this.deckExpanded.set(true);
   }
 
   setCategory(cat: WorksheetCategory | ''): void {
     this.selectedCategory.set(cat);
-    if (this.deckMode()) this.deckExpanded.set(true);
   }
 
   openDeck(): void {
     this.deckExpanded.set(true);
-    this.showingAllInDeck.set(false);
-  }
-
-  expandAllInDeck(): void {
-    this.showingAllInDeck.set(true);
   }
 
   collapseDeck(): void {
     this.deckExpanded.set(false);
-    this.showingAllInDeck.set(false);
   }
 
   openPreview(sheet: WorksheetItem): void {
@@ -113,6 +107,14 @@ export class WorksheetsCatalogComponent implements OnInit {
 
   closePreview(): void {
     this.activePreview.set(null);
+    if (!this.deckMode() && this.route.snapshot.queryParamMap.has('sheet')) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { sheet: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    }
   }
 
   markThumbFailed(id: string): void {
@@ -133,5 +135,19 @@ export class WorksheetsCatalogComponent implements OnInit {
 
   bundleText(item: WorksheetItem): string {
     return bundleLabel(item.bundleType);
+  }
+
+  private openSheetFromQueryParam(): void {
+    if (this.deckMode()) {
+      return;
+    }
+    const targetId = this.route.snapshot.queryParamMap.get('sheet');
+    if (!targetId) {
+      return;
+    }
+    const found = this.allSheets().find((item) => item._id === targetId);
+    if (found) {
+      this.activePreview.set(found);
+    }
   }
 }
