@@ -10,10 +10,12 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { ExamAnswerPayload, StartExamResponse } from '../../../core/models/exam.model';
 import { StudentQuestion } from '../../../core/models/question.model';
+import { AuthApiService } from '../../../core/services/auth-api.service';
 import { ExamApiService } from '../../../core/services/exam-api.service';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import { ExamGuardDirective } from '../../../shared/directives/exam-guard.directive';
 import { InputConstraintDirective } from '../../../shared/directives/input-constraint.directive';
 import { CanvasConnectComponent } from '../canvas-connect/canvas-connect.component';
 import { MemoryGridComponent } from '../memory-grid/memory-grid.component';
@@ -26,6 +28,7 @@ import { EXAM_MODULES, ExamModuleMeta, getModuleMeta } from './exam-modules.conf
     RouterLink,
     AlertBannerComponent,
     LoadingSpinnerComponent,
+    ExamGuardDirective,
     InputConstraintDirective,
     MemoryGridComponent,
     CanvasConnectComponent,
@@ -37,6 +40,7 @@ import { EXAM_MODULES, ExamModuleMeta, getModuleMeta } from './exam-modules.conf
 })
 export class ExamRunnerComponent implements OnInit {
   private readonly examApi = inject(ExamApiService);
+  private readonly authApi = inject(AuthApiService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -44,6 +48,8 @@ export class ExamRunnerComponent implements OnInit {
   readonly loading = signal<boolean>(true);
   readonly submitting = signal<boolean>(false);
   readonly errorMessage = signal<string>('');
+  readonly privacyMasked = signal<boolean>(false);
+  readonly securityWarning = signal<string>('');
   readonly session = signal<StartExamResponse | null>(null);
   readonly currentIndex = signal<number>(0);
   readonly secondsLeft = signal<number>(0);
@@ -57,6 +63,16 @@ export class ExamRunnerComponent implements OnInit {
 
   private answers: ExamAnswerPayload[] = [];
   private timerId: ReturnType<typeof setInterval> | null = null;
+  private warningTimerId: ReturnType<typeof setTimeout> | null = null;
+
+  readonly watermarkLabel = computed<string>(() => {
+    const user = this.authApi.currentUser();
+    return user ? `${user.name} · ${user.phone}` : 'اختبار سري محمي';
+  });
+
+  readonly guardActive = computed<boolean>(
+    () => !this.loading() && !this.submitting() && !this.errorMessage() && Boolean(this.session())
+  );
 
   readonly currentQuestion = computed<StudentQuestion | null>(() => {
     const s = this.session();
@@ -94,8 +110,28 @@ export class ExamRunnerComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.destroyRef.onDestroy(() => this.clearTimer());
+    this.destroyRef.onDestroy(() => {
+      this.clearTimer();
+      this.clearWarningTimer();
+    });
     this.beginExam();
+  }
+
+  onPrivacyMaskChange(masked: boolean): void {
+    this.privacyMasked.set(masked);
+  }
+
+  onSecurityViolation(message: string): void {
+    this.securityWarning.set(message);
+    this.clearWarningTimer();
+    this.warningTimerId = setTimeout(() => {
+      this.warningTimerId = null;
+      this.securityWarning.set('');
+    }, 3500);
+  }
+
+  dismissPrivacyMask(): void {
+    this.privacyMasked.set(false);
   }
 
   moduleStatus(section: number): 'completed' | 'active' | 'upcoming' {
@@ -230,6 +266,13 @@ export class ExamRunnerComponent implements OnInit {
     if (this.timerId !== null) {
       clearInterval(this.timerId);
       this.timerId = null;
+    }
+  }
+
+  private clearWarningTimer(): void {
+    if (this.warningTimerId !== null) {
+      clearTimeout(this.warningTimerId);
+      this.warningTimerId = null;
     }
   }
 }

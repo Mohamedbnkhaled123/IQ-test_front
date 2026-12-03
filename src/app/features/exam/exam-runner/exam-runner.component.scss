@@ -2,6 +2,91 @@
   max-width: 840px;
 }
 
+.exam-protected {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.exam-protected input.form-control,
+.exam-protected textarea.form-control {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.exam-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.exam-card-content {
+  position: relative;
+  z-index: 1;
+  transition: filter 120ms ease, opacity 120ms ease;
+}
+
+.exam-card.is-masked .exam-card-content {
+  filter: blur(22px);
+  opacity: 0.05;
+  pointer-events: none;
+}
+
+.exam-watermark-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-content: space-around;
+  justify-items: center;
+  padding: 1.5rem;
+  overflow: hidden;
+}
+
+.exam-watermark-layer span {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  opacity: 0.07;
+  transform: rotate(-18deg);
+  white-space: nowrap;
+}
+
+.privacy-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: var(--bg-page);
+  opacity: 0.96;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+  text-align: center;
+  cursor: pointer;
+}
+
+.privacy-box {
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.privacy-box strong {
+  font-size: 1.15rem;
+  color: var(--color-gold);
+}
+
+.privacy-box p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
 .module-stepper {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -107,6 +192,7 @@
 }
 
 .question-image-box {
+  position: relative;
   display: flex;
   justify-content: center;
   margin-block-end: var(--space-md);
@@ -118,6 +204,16 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
   object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.img-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
 }
 
 .options-list {
@@ -190,5 +286,11 @@
 
   .exam-footer .btn {
     width: 100%;
+  }
+}
+
+@media print {
+  .exam-wrap {
+    display: none !important;
   }
 }

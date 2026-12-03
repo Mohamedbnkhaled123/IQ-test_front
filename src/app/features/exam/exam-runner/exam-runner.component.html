@@ -1,4 +1,9 @@
-<section class="page-container exam-wrap">
+<section
+  class="page-container exam-wrap exam-protected"
+  [appExamGuard]="guardActive()"
+  (maskChange)="onPrivacyMaskChange($event)"
+  (violation)="onSecurityViolation($event)"
+>
   @if (loading()) {
     <div class="card">
       <app-loading-spinner label="جاري تحضير جلسة الاختبار..." />
@@ -22,6 +27,10 @@
       }
     </div>
 
+    @if (securityWarning()) {
+      <app-alert-banner type="warning" [message]="securityWarning()" />
+    }
+
     @if (showingModuleIntro()) {
       <app-module-intro
         [moduleInfo]="currentModuleMeta()"
@@ -30,7 +39,15 @@
         (startModule)="onStartModule()"
       />
     } @else if (currentQuestion(); as q) {
-      <div class="card exam-card">
+      <div class="card exam-card" [class.is-masked]="privacyMasked()">
+        <div class="exam-watermark-layer" aria-hidden="true">
+          <span>{{ watermarkLabel() }}</span>
+          <span>{{ watermarkLabel() }}</span>
+          <span>{{ watermarkLabel() }}</span>
+          <span>{{ watermarkLabel() }}</span>
+        </div>
+
+        <div class="exam-card-content">
         <div class="exam-topbar">
           <div>
             <span class="badge badge-info">{{ currentModuleMeta().ordinal }}: {{ currentModuleMeta().title }}</span>
@@ -53,7 +70,8 @@
 
         @if (q.imageUrl) {
           <div class="question-image-box">
-            <img [src]="q.imageUrl" alt="صورة السؤال" />
+            <img [src]="q.imageUrl" alt="صورة السؤال" draggable="false" />
+            <div class="img-shield" aria-hidden="true"></div>
           </div>
         }
 
@@ -117,11 +135,30 @@
         }
 
         <div class="exam-footer">
-          <span class="no-back-note">لا يمكن الرجوع للأسئلة السابقة</span>
+          <span class="no-back-note">لا يمكن الرجوع للأسئلة السابقة · النسخ والتصوير ممنوعان</span>
           <button type="button" class="btn btn-primary" (click)="advanceQuestion()">
             {{ isLastQuestion() ? 'تسليم الاختبار وعرض النتيجة' : 'السؤال التالي' }}
           </button>
         </div>
+        </div>
+
+        @if (privacyMasked()) {
+          <div
+            class="privacy-curtain"
+            role="alert"
+            tabindex="0"
+            (click)="dismissPrivacyMask()"
+            (keydown.enter)="dismissPrivacyMask()"
+          >
+            <div class="privacy-box">
+              <strong>تم إخفاء السؤال مؤقتاً</strong>
+              <p>حفاظاً على سرية أسئلة الاختبار، لا يُسمح بالتقاط الشاشة أو مغادرة نافذة الاختبار.</p>
+              <button type="button" class="btn btn-primary" (click)="dismissPrivacyMask()">
+                العودة لمتابعة السؤال
+              </button>
+            </div>
+          </div>
+        }
       </div>
     }
   }
