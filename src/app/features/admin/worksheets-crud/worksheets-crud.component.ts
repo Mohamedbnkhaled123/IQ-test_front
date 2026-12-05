@@ -55,6 +55,7 @@ export class WorksheetsCrudComponent implements OnInit {
     fullDownloadUrl: [''],
     price: [0, [Validators.required, Validators.min(0)]],
     pageCountLabel: ['نسخة معاينة (Scrap)'],
+    skillsText: [''],
     order: [1, [Validators.required, Validators.min(1)]],
     isActive: [true]
   });
@@ -96,6 +97,7 @@ export class WorksheetsCrudComponent implements OnInit {
       fullDownloadUrl: item.fullDownloadUrl || '',
       price: item.price || 0,
       pageCountLabel: item.pageCountLabel || '',
+      skillsText: (item.skills ?? []).join('، '),
       order: item.order || 1,
       isActive: item.isActive !== false
     });
@@ -129,6 +131,7 @@ export class WorksheetsCrudComponent implements OnInit {
       fullDownloadUrl: '',
       price: 0,
       pageCountLabel: 'نسخة معاينة (Scrap)',
+      skillsText: '',
       order: this.sheets().length + 1,
       isActive: true
     });
@@ -137,10 +140,15 @@ export class WorksheetsCrudComponent implements OnInit {
   saveSheet(): void {
     if (this.form.invalid || this.saving()) {
       this.form.markAllAsTouched();
+      this.errorMessage.set('يرجى استكمال الحقول المطلوبة (المعرّف، العنوان، ورابط المعاينة).');
       return;
     }
-    const raw = this.form.getRawValue();
-    const payload: WorksheetPayload = { ...raw, skills: [] };
+    const { skillsText, ...raw } = this.form.getRawValue();
+    const skills = skillsText
+      .split(/[،,]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const payload: WorksheetPayload = { ...raw, skills };
     this.saving.set(true);
     this.successMessage.set('');
     this.errorMessage.set('');
@@ -176,6 +184,9 @@ export class WorksheetsCrudComponent implements OnInit {
   removeSheet(id: string): void {
     this.adminApi.deleteWorksheet(id).subscribe({
       next: () => {
+        if (this.editingId() === id) {
+          this.resetForm();
+        }
         this.successMessage.set('تم حذف الشيت بنجاح');
         this.loadAll();
       },

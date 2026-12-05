@@ -64,6 +64,9 @@
                 formControlName="name"
                 placeholder="اكتب اسمك ثلاثياً"
               />
+              @if (registerForm.controls.name.touched && registerForm.controls.name.invalid) {
+                <small class="field-error">يرجى إدخال الاسم الكامل (حرفان على الأقل).</small>
+              }
             </div>
 
             <div class="form-field">
@@ -75,6 +78,9 @@
                 formControlName="phone"
                 placeholder="01xxxxxxxxx"
               />
+              @if (registerForm.controls.phone.touched && registerForm.controls.phone.invalid) {
+                <small class="field-error">يرجى إدخال رقم تليفون صحيح (8 أرقام على الأقل).</small>
+              }
             </div>
 
             <div class="dob-row">
@@ -85,8 +91,13 @@
                   type="date"
                   class="form-control"
                   formControlName="dateOfBirth"
+                  min="1920-01-01"
+                  [max]="maxDob"
                   (input)="onDateOfBirthInput($event)"
                 />
+                @if (registerForm.controls.dateOfBirth.touched && registerForm.controls.dateOfBirth.invalid) {
+                  <small class="field-error">يرجى اختيار تاريخ ميلاد صحيح.</small>
+                }
               </div>
               <div class="age-box">
                 <span class="age-label">العمر الزمني</span>
@@ -109,6 +120,9 @@
                 formControlName="occupation"
                 placeholder="مهندس / طبيب / مدير"
               />
+              @if (registerForm.controls.occupation.touched && registerForm.controls.occupation.invalid) {
+                <small class="field-error">يرجى إدخال المهنة.</small>
+              }
             </div>
 
             <div class="form-field">
@@ -120,6 +134,9 @@
                 formControlName="hobbies"
                 placeholder="القراءة، الشطرنج، الرياضة"
               />
+              @if (registerForm.controls.hobbies.touched && registerForm.controls.hobbies.invalid) {
+                <small class="field-error">يرجى إدخال الهوايات.</small>
+              }
             </div>
 
             <div class="form-field">
@@ -146,6 +163,9 @@
                 formControlName="name"
                 placeholder="الاسم المسجل"
               />
+              @if (loginForm.controls.name.touched && loginForm.controls.name.invalid) {
+                <small class="field-error">يرجى إدخال الاسم المسجل.</small>
+              }
             </div>
 
             <div class="form-field">
@@ -157,6 +177,9 @@
                 formControlName="phone"
                 placeholder="01xxxxxxxxx"
               />
+              @if (loginForm.controls.phone.touched && loginForm.controls.phone.invalid) {
+                <small class="field-error">يرجى إدخال رقم التليفون المسجل بشكل صحيح.</small>
+              }
             </div>
 
             <button type="submit" class="btn btn-primary full-btn" [disabled]="loading()">

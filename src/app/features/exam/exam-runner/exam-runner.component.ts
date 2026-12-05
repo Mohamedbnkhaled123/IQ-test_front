@@ -48,6 +48,7 @@ export class ExamRunnerComponent implements OnInit {
   readonly loading = signal<boolean>(true);
   readonly submitting = signal<boolean>(false);
   readonly errorMessage = signal<string>('');
+  readonly submitFailedAttemptId = signal<string | null>(null);
   readonly privacyMasked = signal<boolean>(false);
   readonly securityWarning = signal<string>('');
   readonly session = signal<StartExamResponse | null>(null);
@@ -110,7 +111,14 @@ export class ExamRunnerComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    const onBeforeUnload = (e: BeforeUnloadEvent): void => {
+      if (this.guardActive() && !this.submitFailedAttemptId()) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
     this.destroyRef.onDestroy(() => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
       this.clearTimer();
       this.clearWarningTimer();
     });
@@ -142,6 +150,7 @@ export class ExamRunnerComponent implements OnInit {
   }
 
   onStartModule(): void {
+    this.privacyMasked.set(false);
     this.showingModuleIntro.set(false);
     this.startQuestionTimer();
   }
@@ -169,6 +178,7 @@ export class ExamRunnerComponent implements OnInit {
     if (!q || !s) return;
 
     this.clearTimer();
+    this.privacyMasked.set(false);
     this.answers.push(this.buildAnswerPayload(q));
 
     if (this.currentIndex() >= s.questions.length - 1) {
@@ -214,8 +224,17 @@ export class ExamRunnerComponent implements OnInit {
     });
   }
 
+  retrySubmit(): void {
+    const failedId = this.submitFailedAttemptId();
+    if (!failedId || this.submitting()) return;
+    this.errorMessage.set('');
+    this.submitAllAnswers(failedId);
+  }
+
   private submitAllAnswers(attemptId: string): void {
     this.submitting.set(true);
+    this.submitFailedAttemptId.set(null);
+    this.privacyMasked.set(false);
     this.examApi.submitExam(attemptId, this.answers).subscribe({
       next: (res) => {
         this.submitting.set(false);
@@ -223,6 +242,7 @@ export class ExamRunnerComponent implements OnInit {
       },
       error: (err: unknown) => {
         this.submitting.set(false);
+        this.submitFailedAttemptId.set(attemptId);
         this.errorMessage.set(parseHttpError(err, 'حدث خطأ أثناء تسليم الاختبار').message);
       }
     });

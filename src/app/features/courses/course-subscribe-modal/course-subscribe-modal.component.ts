@@ -14,6 +14,7 @@ import { PaymentFailureInfo } from '../../../core/models/payment.model';
 import { AuthApiService } from '../../../core/services/auth-api.service';
 import { CourseApiService } from '../../../core/services/course-api.service';
 import { PaymentApiService } from '../../../core/services/payment-api.service';
+import { compressImageFile } from '../../../core/utils/compress-image.util';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
@@ -62,14 +63,28 @@ export class CourseSubscribeModalComponent implements OnInit {
     });
   }
 
-  onFileSelected(event: Event): void {
+  async onFileSelected(event: Event): Promise<void> {
     const inputEl = event.target as HTMLInputElement;
-    const file = inputEl.files?.[0] ?? null;
-    this.selectedFile.set(file);
+    const rawFile = inputEl.files?.[0] ?? null;
     this.failureInfo.set(null);
     this.revokePreview();
-    if (file) {
-      this.previewUrl.set(URL.createObjectURL(file));
+    if (!rawFile) {
+      this.selectedFile.set(null);
+      return;
+    }
+    try {
+      const compressed = await compressImageFile(rawFile, {
+        maxDimension: 1600,
+        maxBytes: 1.5 * 1024 * 1024
+      });
+      this.selectedFile.set(compressed);
+      this.previewUrl.set(URL.createObjectURL(compressed));
+    } catch (err: unknown) {
+      this.selectedFile.set(null);
+      inputEl.value = '';
+      this.failureInfo.set({
+        message: err instanceof Error ? err.message : 'تعذر معالجة صورة الإيصال'
+      });
     }
   }
 

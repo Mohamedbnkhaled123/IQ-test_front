@@ -17,6 +17,7 @@ import {
   QuestionType
 } from '../../../core/models/question.model';
 import { AdminApiService } from '../../../core/services/admin-api.service';
+import { compressImageFile } from '../../../core/utils/compress-image.util';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
@@ -194,25 +195,40 @@ export class QuestionsCrudComponent implements OnInit {
     this.previewBroken.set(true);
   }
 
-  onImageFileSelected(event: Event): void {
+  async onImageFileSelected(event: Event): Promise<void> {
     const target = event.target as HTMLInputElement;
-    const file = target.files?.[0];
-    if (!file) return;
-    this.selectedFileName.set(file.name);
+    const rawFile = target.files?.[0];
+    if (!rawFile) return;
     this.uploading.set(true);
     this.clearFeedback();
-    this.adminApi.uploadQuestionImage(file).subscribe({
-      next: (res) => {
-        this.uploading.set(false);
-        this.form.patchValue({ imageUrl: res.data.imageUrl });
-        this.setPreviewUrl(res.data.imageUrl);
-        this.successMessage.set('تم رفع صورة السؤال بنجاح');
-      },
-      error: (err: unknown) => {
-        this.uploading.set(false);
-        this.errorMessage.set(parseHttpError(err, 'تعذر رفع الصورة').message);
-      }
-    });
+    try {
+      const compressed = await compressImageFile(rawFile, {
+        maxDimension: 1200,
+        maxBytes: 450 * 1024,
+        preferType: 'image/webp'
+      });
+      this.selectedFileName.set(compressed.name);
+      this.adminApi.uploadQuestionImage(compressed).subscribe({
+        next: (res) => {
+          this.uploading.set(false);
+          target.value = '';
+          this.form.patchValue({ imageUrl: res.data.imageUrl });
+          this.setPreviewUrl(res.data.imageUrl);
+          this.successMessage.set('تم ضغط ورفع صورة السؤال بنجاح');
+        },
+        error: (err: unknown) => {
+          this.uploading.set(false);
+          this.selectedFileName.set('');
+          target.value = '';
+          this.errorMessage.set(parseHttpError(err, 'تعذر رفع الصورة').message);
+        }
+      });
+    } catch (err: unknown) {
+      this.uploading.set(false);
+      this.selectedFileName.set('');
+      target.value = '';
+      this.errorMessage.set(err instanceof Error ? err.message : 'تعذر ضغط الصورة');
+    }
   }
 
   private setPreviewUrl(url: string): void {

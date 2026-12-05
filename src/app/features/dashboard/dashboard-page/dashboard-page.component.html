@@ -21,7 +21,13 @@
 
         <div class="card ticket-card">
           <h3>حالة تذكرة الاختبار</h3>
-          @if (data.hasAvailableGrant) {
+          @if (data.hasInProgressAttempt) {
+            <p class="ticket-status">
+              <span class="badge badge-info">اختبار قيد التقدم</span>
+              لديك جلسة اختبار مفتوحة لم تُسلَّم بعد، يمكنك استكمالها الآن بدون دفع إضافي.
+            </p>
+            <a routerLink="/exam" class="btn btn-primary">استكمال الاختبار الآن</a>
+          } @else if (data.hasAvailableGrant) {
             <p class="ticket-status">
               <span class="badge badge-success">تذكرة متاحة</span>
               لديك تذكرة اختبار مفعّلة وجاهزة للاستخدام الآن.

@@ -110,8 +110,15 @@ export class ExamGuardDirective implements OnInit {
       }
     };
 
+    const isCoarsePointer = (): boolean =>
+      Boolean(win.matchMedia?.('(pointer: coarse)').matches);
+
     const onWindowBlur = (): void => {
       if (!this.guardEnabled()) return;
+      const activeTag = this.doc.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || isCoarsePointer()) {
+        return;
+      }
       this.clearReleaseTimer();
       this.maskChange.emit(true);
     };

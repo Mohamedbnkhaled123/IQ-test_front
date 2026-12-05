@@ -15,7 +15,14 @@
   } @else if (errorMessage()) {
     <div class="card">
       <app-alert-banner type="danger" [message]="errorMessage()" />
-      <a routerLink="/dashboard" class="btn btn-secondary">العودة للوحة التحكم</a>
+      <div class="exam-footer">
+        @if (submitFailedAttemptId()) {
+          <button type="button" class="btn btn-primary" (click)="retrySubmit()">
+            إعادة محاولة تسليم الإجابات
+          </button>
+        }
+        <a routerLink="/dashboard" class="btn btn-secondary">العودة للوحة التحكم</a>
+      </div>
     </div>
   } @else if (session(); as sess) {
     <div class="module-stepper" aria-label="مراحل الاختبار الأربعة">

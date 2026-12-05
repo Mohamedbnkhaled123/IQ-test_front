@@ -5,7 +5,13 @@ import {
   inject,
   signal
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators
+} from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SelfIqRating } from '../../../core/models/user.model';
 import { AuthApiService } from '../../../core/services/auth-api.service';
@@ -38,19 +44,37 @@ export class IqTestRegisterComponent {
 
   readonly iqRatings: SelfIqRating[] = ['ذكاء عالي', 'ذكاء متوسط', 'أقل من المتوسط'];
   readonly modules = EXAM_MODULES;
+  readonly maxDob = new Date().toISOString().slice(0, 10);
+
+  private readonly trimmedMin2 = (control: AbstractControl): ValidationErrors | null =>
+    String(control.value || '').trim().length >= 2 ? null : { minTrimmed: true };
+
+  private readonly validPhone = (control: AbstractControl): ValidationErrors | null => {
+    const digits = String(control.value || '').replace(/\D/g, '');
+    return digits.length >= 8 && digits.length <= 15 ? null : { invalidPhone: true };
+  };
+
+  private readonly validDob = (control: AbstractControl): ValidationErrors | null => {
+    const val = String(control.value || '').trim();
+    if (!val) return { required: true };
+    const dob = new Date(val);
+    if (Number.isNaN(dob.getTime())) return { invalidDate: true };
+    const today = new Date();
+    return dob <= today && dob.getUTCFullYear() >= 1920 ? null : { invalidDateRange: true };
+  };
 
   readonly registerForm = this.fb.nonNullable.group({
-    name: ['', [Validators.required, Validators.minLength(2)]],
-    phone: ['', [Validators.required, Validators.minLength(8)]],
-    dateOfBirth: ['', [Validators.required]],
-    occupation: ['', [Validators.required, Validators.minLength(2)]],
-    hobbies: ['', [Validators.required, Validators.minLength(2)]],
+    name: ['', [Validators.required, this.trimmedMin2]],
+    phone: ['', [Validators.required, this.validPhone]],
+    dateOfBirth: ['', [Validators.required, this.validDob]],
+    occupation: ['', [Validators.required, this.trimmedMin2]],
+    hobbies: ['', [Validators.required, this.trimmedMin2]],
     selfIqRating: ['ذكاء متوسط' as SelfIqRating, [Validators.required]]
   });
 
   readonly loginForm = this.fb.nonNullable.group({
-    name: ['', [Validators.required, Validators.minLength(2)]],
-    phone: ['', [Validators.required, Validators.minLength(8)]]
+    name: ['', [Validators.required, this.trimmedMin2]],
+    phone: ['', [Validators.required, this.validPhone]]
   });
 
   readonly calculatedAge = computed<number | null>(() => {
@@ -83,8 +107,10 @@ export class IqTestRegisterComponent {
   }
 
   submitRegister(): void {
-    if (this.registerForm.invalid || this.loading()) {
+    if (this.loading()) return;
+    if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
+      this.errorMessage.set('يرجى استكمال جميع الحقول المطلوبة بشكل صحيح قبل المتابعة.');
       return;
     }
     this.loading.set(true);
@@ -102,8 +128,10 @@ export class IqTestRegisterComponent {
   }
 
   submitLogin(): void {
-    if (this.loginForm.invalid || this.loading()) {
+    if (this.loading()) return;
+    if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
+      this.errorMessage.set('يرجى إدخال الاسم المسجل ورقم التليفون بشكل صحيح.');
       return;
     }
     this.loading.set(true);

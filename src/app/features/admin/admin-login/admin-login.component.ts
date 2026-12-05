@@ -36,7 +36,6 @@ export class AdminLoginComponent implements OnInit {
       next: (cfg) => {
         if (cfg.adminNoPasswordMode) {
           this.demoMode.set(true);
-          this.enterDemoAdmin();
           return;
         }
         this.needsSetup.set(cfg.adminConfigured === false);

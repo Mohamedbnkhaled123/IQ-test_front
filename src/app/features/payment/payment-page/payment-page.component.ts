@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { PaymentFailureInfo, PaymentMethod } from '../../../core/models/payment.model';
 import { DashboardApiService } from '../../../core/services/dashboard-api.service';
 import { PaymentApiService } from '../../../core/services/payment-api.service';
+import { compressImageFile } from '../../../core/utils/compress-image.util';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
@@ -67,20 +68,34 @@ export class PaymentPageComponent implements OnInit {
     this.method.set(target.value as PaymentMethod);
   }
 
-  onFileSelected(event: Event): void {
+  async onFileSelected(event: Event): Promise<void> {
     const target = event.target as HTMLInputElement;
-    const file = target.files?.[0] ?? null;
-    this.selectedFile.set(file);
+    const rawFile = target.files?.[0] ?? null;
     this.failureInfo.set(null);
-    if (!file) {
+    if (!rawFile) {
+      this.selectedFile.set(null);
       this.previewUrl.set(null);
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.previewUrl.set(typeof reader.result === 'string' ? reader.result : null);
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressImageFile(rawFile, {
+        maxDimension: 1600,
+        maxBytes: 1.5 * 1024 * 1024
+      });
+      this.selectedFile.set(compressed);
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.previewUrl.set(typeof reader.result === 'string' ? reader.result : null);
+      };
+      reader.readAsDataURL(compressed);
+    } catch (err: unknown) {
+      this.selectedFile.set(null);
+      this.previewUrl.set(null);
+      target.value = '';
+      this.failureInfo.set({
+        message: err instanceof Error ? err.message : 'تعذر معالجة صورة الإيصال'
+      });
+    }
   }
 
   submitPayment(): void {

@@ -74,6 +74,7 @@ export interface GrantSummary {
 export interface DashboardData {
   user: UserProfile;
   hasAvailableGrant: boolean;
+  hasInProgressAttempt?: boolean;
   availableGrant: GrantSummary | null;
   nextAttemptPrice: number;
   baseExamPrice: number;

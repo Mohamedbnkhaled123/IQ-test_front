@@ -14,6 +14,7 @@ import {
   PaymentMethod
 } from '../../../core/models/payment.model';
 import { PaymentApiService } from '../../../core/services/payment-api.service';
+import { compressImageFile } from '../../../core/utils/compress-image.util';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 
@@ -66,20 +67,34 @@ export class BulkPurchaseFormComponent {
     this.method.set(target.value as PaymentMethod);
   }
 
-  onFileSelected(event: Event): void {
+  async onFileSelected(event: Event): Promise<void> {
     const inputEl = event.target as HTMLInputElement;
-    const file = inputEl.files?.[0] ?? null;
-    this.selectedFile.set(file);
+    const rawFile = inputEl.files?.[0] ?? null;
     this.errorInfo.set(null);
-    if (!file) {
+    if (!rawFile) {
+      this.selectedFile.set(null);
       this.previewUrl.set(null);
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.previewUrl.set(typeof reader.result === 'string' ? reader.result : null);
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressImageFile(rawFile, {
+        maxDimension: 1600,
+        maxBytes: 1.5 * 1024 * 1024
+      });
+      this.selectedFile.set(compressed);
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.previewUrl.set(typeof reader.result === 'string' ? reader.result : null);
+      };
+      reader.readAsDataURL(compressed);
+    } catch (err: unknown) {
+      this.selectedFile.set(null);
+      this.previewUrl.set(null);
+      inputEl.value = '';
+      this.errorInfo.set({
+        message: err instanceof Error ? err.message : 'تعذر معالجة صورة الإيصال'
+      });
+    }
   }
 
   submitBulkPurchase(): void {

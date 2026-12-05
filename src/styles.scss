@@ -340,6 +340,16 @@ input[type='tel'].form-control {
   border-color: var(--border-strong);
 }
 
+.form-control.ng-invalid.ng-touched {
+  border-color: var(--color-danger);
+}
+
+.field-error {
+  color: var(--color-danger);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
 .table-wrap {
   width: 100%;
   overflow-x: auto;
