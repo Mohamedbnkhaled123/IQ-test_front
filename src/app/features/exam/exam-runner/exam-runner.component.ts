@@ -276,14 +276,15 @@ export class ExamRunnerComponent implements OnInit {
     this.clearTimer();
     const q = this.currentQuestion();
     if (!q) return;
+    const deadline = Date.now() + q.timeLimitSeconds * 1000;
     this.secondsLeft.set(q.timeLimitSeconds);
     this.timerId = setInterval(() => {
-      const next = this.secondsLeft() - 1;
-      this.secondsLeft.set(Math.max(0, next));
-      if (next <= 0) {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      this.secondsLeft.set(remaining);
+      if (remaining <= 0) {
         this.advanceQuestion(true);
       }
-    }, 1000);
+    }, 250);
   }
 
   private clearTimer(): void {

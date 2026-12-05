@@ -192,6 +192,7 @@ export class CoursesCrudComponent implements OnInit {
   }
 
   removeCourse(courseId: string): void {
+    if (!window.confirm('سيتم حذف الكورس وجميع محاضراته واشتراكاته نهائياً. هل تريد المتابعة؟')) return;
     this.adminCourseApi.deleteCourse(courseId).subscribe({
       next: () => {
         this.successMessage.set('تم حذف الكورس وجميع محاضراته بنجاح');

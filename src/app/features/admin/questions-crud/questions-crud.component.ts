@@ -277,6 +277,7 @@ export class QuestionsCrudComponent implements OnInit {
   }
 
   deleteQuestion(id: string): void {
+    if (!window.confirm('هل أنت متأكد من حذف هذا السؤال نهائياً؟')) return;
     this.clearFeedback();
     this.adminApi.deleteQuestion(id).subscribe({
       next: () => {

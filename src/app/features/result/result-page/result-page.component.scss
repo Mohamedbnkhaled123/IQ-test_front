@@ -76,8 +76,27 @@
   color: var(--color-primary);
 }
 
+.trait-badge {
+  white-space: normal;
+  text-align: start;
+}
+
 .result-actions {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
   margin-block-start: var(--space-md);
+}
+
+@media print {
+  .result-actions {
+    display: none !important;
+  }
+
+  .card {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
 }
 
 @media (max-width: 760px) {

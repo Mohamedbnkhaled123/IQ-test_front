@@ -140,6 +140,7 @@ export class CourseLecturesPanelComponent {
   }
 
   removeLecture(lectureId: string): void {
+    if (!window.confirm('هل أنت متأكد من حذف هذه المحاضرة؟')) return;
     this.errorMessage.set('');
     this.adminCourseApi.deleteLecture(lectureId).subscribe({
       next: () => {

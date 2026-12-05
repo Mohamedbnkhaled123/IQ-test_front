@@ -80,8 +80,30 @@ export class YoutubeApiService {
     }
 
     this.loadPromise = new Promise<YoutubeNamespace>((resolve, reject) => {
-      this.registerReadyCallback(win, resolve, reject);
-      this.injectScript(reject);
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        this.loadPromise = null;
+        reject(new Error('انتهت مهلة تحميل مشغّل الفيديو، يرجى المحاولة مجدداً'));
+      }, 12000);
+
+      const safeResolve = (yt: YoutubeNamespace): void => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(yt);
+      };
+      const safeReject = (err: Error): void => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        this.loadPromise = null;
+        reject(err);
+      };
+
+      this.registerReadyCallback(win, safeResolve, safeReject);
+      this.injectScript(safeReject);
     });
 
     return this.loadPromise;

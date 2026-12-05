@@ -84,6 +84,7 @@ export class UsersGrantsComponent {
   }
 
   removeGrant(grantId: string): void {
+    if (!window.confirm('هل أنت متأكد من حذف هذه التذكرة؟')) return;
     this.busy.set(true);
     this.clearMessages();
     this.adminApi.deleteGrant(grantId).subscribe({

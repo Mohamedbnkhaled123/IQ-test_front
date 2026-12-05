@@ -127,6 +127,7 @@
                 id="answer-input"
                 type="text"
                 class="form-control"
+                [attr.inputmode]="q.inputConstraint === 'numbers_only' ? 'numeric' : 'text'"
                 [appInputConstraint]="q.inputConstraint"
                 [value]="textAnswer()"
                 (input)="onTextInput($event)"

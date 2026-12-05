@@ -182,6 +182,7 @@ export class WorksheetsCrudComponent implements OnInit {
   }
 
   removeSheet(id: string): void {
+    if (!window.confirm('هل أنت متأكد من حذف هذا الشيت نهائياً؟')) return;
     this.adminApi.deleteWorksheet(id).subscribe({
       next: () => {
         if (this.editingId() === id) {

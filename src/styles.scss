@@ -388,7 +388,7 @@ table.data-table tbody tr:hover {
 
 table.data-table tbody tr.editing-row {
   background: var(--color-primary-soft);
-  box-shadow: inset 3px 0 0 var(--color-primary);
+  border-inline-start: 3px solid var(--color-primary);
 }
 
 table.data-table th {
@@ -512,6 +512,13 @@ table.data-table th {
   background: var(--color-gold-soft);
   color: var(--color-gold);
   border: 1px solid var(--color-gold-line);
+}
+
+@media print {
+  app-navbar,
+  app-neural-backdrop {
+    display: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

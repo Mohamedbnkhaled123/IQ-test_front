@@ -92,4 +92,9 @@ export class SettingsPaymentsComponent implements OnInit {
     }
     return '—';
   }
+
+  confidenceLabel(value: number | null | undefined): string {
+    const num = Number(value);
+    return Number.isFinite(num) ? `${(num * 100).toFixed(0)}%` : '—';
+  }
 }

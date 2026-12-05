@@ -55,7 +55,7 @@
               <tr>
                 <td data-label="#">{{ $index + 1 }}</td>
                 <td data-label="الصفة الشخصية"><strong>{{ trait.traitName }}</strong></td>
-                <td data-label="التحليل المستخلص"><span class="badge badge-success">{{ trait.traitValue }}</span></td>
+                <td data-label="التحليل المستخلص"><span class="badge badge-success trait-badge">{{ trait.traitValue }}</span></td>
               </tr>
             }
           </tbody>
@@ -63,6 +63,9 @@
       </div>
 
       <div class="result-actions">
+        <button type="button" class="btn btn-secondary" (click)="printResult()">
+          طباعة / حفظ التقرير PDF
+        </button>
         <a routerLink="/dashboard" class="btn btn-primary">العودة إلى لوحة التحكم</a>
       </div>
     </div>

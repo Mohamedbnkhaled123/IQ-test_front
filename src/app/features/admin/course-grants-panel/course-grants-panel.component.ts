@@ -56,6 +56,7 @@ export class CourseGrantsPanelComponent {
   }
 
   revoke(grantId: string): void {
+    if (!window.confirm('هل أنت متأكد من إلغاء اشتراك هذا المستخدم في الكورس؟')) return;
     this.errorMessage.set('');
     this.adminCourseApi.revokeGrant(grantId).subscribe({
       next: () => {

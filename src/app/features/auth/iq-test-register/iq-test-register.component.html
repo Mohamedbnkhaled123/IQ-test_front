@@ -35,6 +35,7 @@
             type="button"
             role="tab"
             class="tab-btn"
+            [attr.aria-selected]="activeTab() === 'register'"
             [class.active]="activeTab() === 'register'"
             (click)="switchTab('register')"
           >
@@ -44,6 +45,7 @@
             type="button"
             role="tab"
             class="tab-btn"
+            [attr.aria-selected]="activeTab() === 'login'"
             [class.active]="activeTab() === 'login'"
             (click)="switchTab('login')"
           >

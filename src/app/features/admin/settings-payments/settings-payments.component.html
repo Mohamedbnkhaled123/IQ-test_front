@@ -81,7 +81,7 @@
             <td data-label="الطريقة" class="col-nowrap"><bdi>InstaPay</bdi></td>
             <td data-label="المطلوب / المرصود" class="col-nowrap tabular-num">{{ pay.expectedAmount }} / {{ pay.detectedAmount }} ج.م</td>
             <td data-label="الرقم المرجعي" class="col-nowrap tabular-num"><bdi>{{ pay.referenceId || '—' }}</bdi></td>
-            <td data-label="نسبة الثقة" class="col-nowrap tabular-num"><bdi>{{ (pay.aiConfidence * 100).toFixed(0) }}%</bdi></td>
+            <td data-label="نسبة الثقة" class="col-nowrap tabular-num"><bdi>{{ confidenceLabel(pay.aiConfidence) }}</bdi></td>
             <td data-label="الحالة" class="col-nowrap">
               <span
                 class="badge"

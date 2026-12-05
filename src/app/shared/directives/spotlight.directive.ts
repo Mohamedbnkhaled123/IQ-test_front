@@ -11,10 +11,14 @@ export class SpotlightDirective {
   private readonly destroyRef = inject(DestroyRef);
   private holding = false;
   private clearTimer: ReturnType<typeof setTimeout> | null = null;
+  private rafId: number | null = null;
+  private pendingX = 0;
+  private pendingY = 0;
 
   constructor() {
     this.destroyRef.onDestroy(() => {
-      if (this.clearTimer) clearTimeout(this.clearTimer);
+      this.cancelClear();
+      if (this.rafId !== null) cancelAnimationFrame(this.rafId);
     });
   }
 
@@ -22,7 +26,7 @@ export class SpotlightDirective {
   onPointerDown(ev: PointerEvent): void {
     this.holding = true;
     this.cancelClear();
-    this.applyCoordinates(ev);
+    this.scheduleCoordinates(ev);
     this.host.nativeElement.classList.add('is-spot-active');
   }
 
@@ -30,15 +34,18 @@ export class SpotlightDirective {
   onPointerMove(ev: PointerEvent): void {
     if (ev.pointerType === 'mouse' || this.holding) {
       this.cancelClear();
-      this.applyCoordinates(ev);
+      this.scheduleCoordinates(ev);
       this.host.nativeElement.classList.add('is-spot-active');
     }
   }
 
-  @HostListener('pointerup')
-  @HostListener('pointercancel')
-  onPointerEnd(): void {
+  @HostListener('pointerup', ['$event'])
+  @HostListener('pointercancel', ['$event'])
+  onPointerEnd(ev: PointerEvent): void {
     this.holding = false;
+    if (ev.pointerType === 'mouse') {
+      return;
+    }
     this.cancelClear();
     this.clearTimer = setTimeout(() => {
       this.host.nativeElement.classList.remove('is-spot-active');
@@ -54,11 +61,17 @@ export class SpotlightDirective {
     }
   }
 
-  private applyCoordinates(ev: PointerEvent): void {
-    const el = this.host.nativeElement;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${ev.clientX - rect.left}px`);
-    el.style.setProperty('--my', `${ev.clientY - rect.top}px`);
+  private scheduleCoordinates(ev: PointerEvent): void {
+    this.pendingX = ev.clientX;
+    this.pendingY = ev.clientY;
+    if (this.rafId !== null) return;
+    this.rafId = requestAnimationFrame(() => {
+      this.rafId = null;
+      const el = this.host.nativeElement;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${this.pendingX - rect.left}px`);
+      el.style.setProperty('--my', `${this.pendingY - rect.top}px`);
+    });
   }
 
   private cancelClear(): void {
