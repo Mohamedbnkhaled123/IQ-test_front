@@ -19,13 +19,13 @@ const ADMIN_TOKEN_KEY = 'iq_admin_token';
 @Injectable({ providedIn: 'root' })
 export class AuthApiService {
   private readonly http = inject(HttpClient);
-  private readonly userTokenSignal = signal<string | null>(this.readStorage(USER_TOKEN_KEY));
-  private readonly adminTokenSignal = signal<string | null>(this.readStorage(ADMIN_TOKEN_KEY));
+  private readonly userTokenSignal = signal<string | null>(this.readValidToken(USER_TOKEN_KEY));
+  private readonly adminTokenSignal = signal<string | null>(this.readValidToken(ADMIN_TOKEN_KEY));
   private readonly userSignal = signal<UserProfile | null>(this.readUserProfile());
 
   readonly currentUser = this.userSignal.asReadonly();
-  readonly isUserLoggedIn = computed(() => Boolean(this.userTokenSignal()));
-  readonly isAdminLoggedIn = computed(() => Boolean(this.adminTokenSignal()));
+  readonly isUserLoggedIn = computed(() => this.isJwtActive(this.userTokenSignal()));
+  readonly isAdminLoggedIn = computed(() => this.isJwtActive(this.adminTokenSignal()));
 
   getAuthConfig(): Observable<AuthConfig> {
     return this.http.get<ApiResponse<AuthConfig>>('/api/auth/config').pipe(map((res) => res.data));
@@ -74,39 +74,94 @@ export class AuthApiService {
 
   setCurrentUser(user: UserProfile): void {
     this.userSignal.set(user);
-    localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(user));
+    this.writeStorage(USER_PROFILE_KEY, JSON.stringify(user));
   }
 
   getUserToken(): string | null {
-    return this.userTokenSignal();
+    const token = this.userTokenSignal();
+    if (token && !this.isJwtActive(token)) {
+      this.logoutUser();
+      return null;
+    }
+    return token;
   }
 
   getAdminToken(): string | null {
-    return this.adminTokenSignal();
+    const token = this.adminTokenSignal();
+    if (token && !this.isJwtActive(token)) {
+      this.logoutAdmin();
+      return null;
+    }
+    return token;
   }
 
   logoutUser(): void {
-    localStorage.removeItem(USER_TOKEN_KEY);
-    localStorage.removeItem(USER_PROFILE_KEY);
+    this.removeStorage(USER_TOKEN_KEY);
+    this.removeStorage(USER_PROFILE_KEY);
     this.userTokenSignal.set(null);
     this.userSignal.set(null);
   }
 
   logoutAdmin(): void {
-    localStorage.removeItem(ADMIN_TOKEN_KEY);
+    this.removeStorage(ADMIN_TOKEN_KEY);
     this.adminTokenSignal.set(null);
   }
 
   private saveAdminSession(token: string): void {
-    localStorage.setItem(ADMIN_TOKEN_KEY, token);
+    this.writeStorage(ADMIN_TOKEN_KEY, token);
     this.adminTokenSignal.set(token);
   }
 
   private saveUserSession(auth: AuthResponse): void {
-    localStorage.setItem(USER_TOKEN_KEY, auth.token);
-    localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(auth.user));
+    this.writeStorage(USER_TOKEN_KEY, auth.token);
+    this.writeStorage(USER_PROFILE_KEY, JSON.stringify(auth.user));
     this.userTokenSignal.set(auth.token);
     this.userSignal.set(auth.user);
+  }
+
+  private readValidToken(key: string): string | null {
+    const token = this.readStorage(key);
+    if (!token) return null;
+    if (!this.isJwtActive(token)) {
+      this.removeStorage(key);
+      if (key === USER_TOKEN_KEY) {
+        this.removeStorage(USER_PROFILE_KEY);
+      }
+      return null;
+    }
+    return token;
+  }
+
+  private isJwtActive(token: string | null): boolean {
+    if (!token) return false;
+    const parts = token.split('.');
+    if (parts.length !== 3) return true;
+    try {
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64)) as { exp?: number };
+      if (typeof payload.exp === 'number') {
+        return payload.exp * 1000 > Date.now() + 5000;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private writeStorage(key: string, value: string): void {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Ignore storage quota/privacy restrictions.
+    }
+  }
+
+  private removeStorage(key: string): void {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Ignore storage privacy restrictions.
+    }
   }
 
   private readStorage(key: string): string | null {

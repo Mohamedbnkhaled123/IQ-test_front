@@ -47,7 +47,8 @@ export class PaymentPageComponent implements OnInit {
     const phone = dash?.user?.phone ?? '';
     const amount = this.requiredAmount();
     const text = `مرحباً، واجهت مشكلة في تأكيد إيصال الدفع للاختبار.\nالاسم: ${name}\nالتليفون: ${phone}\nالمبلغ المطلوب: ${amount} ج.م`;
-    return `https://wa.me/${info.whatsappNumber}?text=${encodeURIComponent(text)}`;
+    const digits = info.whatsappNumber.replace(/\D/g, '');
+    return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
   });
 
   ngOnInit(): void {

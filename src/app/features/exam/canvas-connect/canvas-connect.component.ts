@@ -4,6 +4,7 @@ import {
   Component,
   ElementRef,
   ViewChild,
+  effect,
   input,
   output,
   signal
@@ -27,6 +28,7 @@ import {
 export class CanvasConnectComponent implements AfterViewInit {
   @ViewChild('boardCanvas') private canvasRef?: ElementRef<HTMLCanvasElement>;
 
+  readonly questionKey = input<string>('');
   readonly colors = input<string[]>(['blue', 'yellow', 'red', 'green']);
   readonly requiredPairs = input<number>(4);
   readonly solved = output<boolean>();
@@ -40,8 +42,22 @@ export class CanvasConnectComponent implements AfterViewInit {
   private activePoints: Point[] = [];
   private startNode: ColorNode | null = null;
   private isDrawing = false;
+  private viewReady = false;
+
+  constructor() {
+    effect(() => {
+      this.questionKey();
+      this.colors();
+      if (this.viewReady) {
+        this.warningMessage.set('');
+        this.initBoard();
+        this.resetBoard();
+      }
+    });
+  }
 
   ngAfterViewInit(): void {
+    this.viewReady = true;
     this.initBoard();
   }
 
@@ -52,6 +68,7 @@ export class CanvasConnectComponent implements AfterViewInit {
     this.isDrawing = false;
     this.connectedCount.set(0);
     this.isComplete.set(false);
+    this.solved.emit(false);
     this.redraw();
   }
 
@@ -102,13 +119,33 @@ export class CanvasConnectComponent implements AfterViewInit {
       hit !== null && hit.color === this.startNode.color && hit.row !== this.startNode.row;
 
     if (isValidTarget && hit) {
-      this.activePoints.push({ x: hit.x, y: hit.y });
+      const prev = this.activePoints[this.activePoints.length - 1];
+      const endPt = { x: hit.x, y: hit.y };
+      if (
+        prev &&
+        (segmentHitsWrongNode(prev, endPt, this.nodes, this.startNode.color) ||
+          segmentIntersectsPaths(prev, endPt, this.completedPaths))
+      ) {
+        this.triggerCollisionReset();
+        return;
+      }
+      this.activePoints.push(endPt);
       this.completedPaths.push({ color: this.startNode.color, points: [...this.activePoints] });
       this.connectedCount.set(this.completedPaths.length);
       if (this.completedPaths.length >= this.requiredPairs()) {
         this.isComplete.set(true);
         this.solved.emit(true);
       }
+    }
+    this.isDrawing = false;
+    this.startNode = null;
+    this.activePoints = [];
+    this.redraw();
+  }
+
+  onPointerCancel(): void {
+    if (!this.isDrawing) {
+      return;
     }
     this.isDrawing = false;
     this.startNode = null;
@@ -140,6 +177,9 @@ export class CanvasConnectComponent implements AfterViewInit {
       return { x: 0, y: 0 };
     }
     const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) {
+      return { x: 0, y: 0 };
+    }
     return {
       x: ((event.clientX - rect.left) / rect.width) * canvas.width,
       y: ((event.clientY - rect.top) / rect.height) * canvas.height

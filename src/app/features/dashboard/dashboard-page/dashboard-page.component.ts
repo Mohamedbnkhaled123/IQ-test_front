@@ -39,8 +39,10 @@ export class DashboardPageComponent implements OnInit {
     });
   }
 
-  refreshData(): void {
-    this.loading.set(true);
+  refreshData(silent = false): void {
+    if (!silent) {
+      this.loading.set(true);
+    }
     this.errorMessage.set('');
     this.dashboardApi.loadDashboard().subscribe({
       next: () => {

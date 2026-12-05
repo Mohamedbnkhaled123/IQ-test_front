@@ -280,6 +280,9 @@ export class QuestionsCrudComponent implements OnInit {
     this.clearFeedback();
     this.adminApi.deleteQuestion(id).subscribe({
       next: () => {
+        if (this.editingId() === id) {
+          this.resetEditor();
+        }
         this.successMessage.set('تم حذف السؤال.');
         this.reloadQuestions();
       },

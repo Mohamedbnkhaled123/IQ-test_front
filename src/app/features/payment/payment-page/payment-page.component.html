@@ -38,7 +38,7 @@
         @if (failureInfo(); as fail) {
           <app-alert-banner
             type="danger"
-            title="لم يتم اعتماد الإيصال"
+            [title]="fail.reason ? 'لم يتم اعتماد الإيصال' : 'تنبيه'"
             [message]="fail.reason || fail.message"
           />
           @if (fail.whatsappUrl || fallbackWhatsappUrl()) {

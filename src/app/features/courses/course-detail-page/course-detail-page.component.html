@@ -40,23 +40,31 @@
 
     <div class="player-layout">
       <div class="player-col">
-        @if (loadingPlayback()) {
-          <div class="card player-placeholder">
-            <app-loading-spinner label="جاري تجهيز المحاضرة المحمية..." />
-          </div>
-        } @else if (activePlayback(); as play) {
-          <app-protected-video-player [playback]="play" />
-        } @else {
-          <div class="card locked-stage">
-            <h3>{{ selectedLecture()?.title || 'اختر محاضرة للمشاهدة' }}</h3>
-            <p>{{ playbackNotice() || 'اختر أي محاضرة من القائمة للبدء.' }}</p>
-            @if (needsSubscription()) {
-              <button type="button" class="btn btn-primary" (click)="openSubscribe()">
-                {{ isLoggedIn() ? 'اشترك الآن لفتح المحاضرة (' + c.price + ' ج.م)' : 'تسجيل الدخول للاشتراك' }}
-              </button>
-            }
-          </div>
-        }
+        <div class="player-stage-wrap">
+          @if (activePlayback(); as play) {
+            <app-protected-video-player [playback]="play" />
+          } @else if (!loadingPlayback()) {
+            <div class="card locked-stage">
+              <h3>{{ selectedLecture()?.title || 'اختر محاضرة للمشاهدة' }}</h3>
+              <p>{{ playbackNotice() || 'اختر أي محاضرة من القائمة للبدء.' }}</p>
+              @if (needsSubscription()) {
+                <button type="button" class="btn btn-primary" (click)="openSubscribe()">
+                  {{ isLoggedIn() ? 'اشترك الآن لفتح المحاضرة (' + c.price + ' ج.م)' : 'تسجيل الدخول للاشتراك' }}
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="card player-placeholder">
+              <app-loading-spinner label="جاري تجهيز المحاضرة المحمية..." />
+            </div>
+          }
+
+          @if (loadingPlayback() && activePlayback()) {
+            <div class="player-loading-overlay">
+              <app-loading-spinner label="جاري تحميل المحاضرة..." />
+            </div>
+          }
+        </div>
 
         @if (selectedLecture(); as lec) {
           <div class="card lecture-info-card">

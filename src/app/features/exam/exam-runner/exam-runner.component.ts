@@ -65,6 +65,7 @@ export class ExamRunnerComponent implements OnInit {
   private answers: ExamAnswerPayload[] = [];
   private timerId: ReturnType<typeof setInterval> | null = null;
   private warningTimerId: ReturnType<typeof setTimeout> | null = null;
+  private lastAdvanceAt = 0;
 
   readonly watermarkLabel = computed<string>(() => {
     const user = this.authApi.currentUser();
@@ -171,11 +172,14 @@ export class ExamRunnerComponent implements OnInit {
     this.canvasSolved.set(isSolved);
   }
 
-  advanceQuestion(): void {
+  advanceQuestion(fromTimer = false): void {
     if (this.submitting()) return;
+    const now = Date.now();
+    if (!fromTimer && now - this.lastAdvanceAt < 450) return;
     const q = this.currentQuestion();
     const s = this.session();
     if (!q || !s) return;
+    this.lastAdvanceAt = now;
 
     this.clearTimer();
     this.privacyMasked.set(false);
@@ -277,7 +281,7 @@ export class ExamRunnerComponent implements OnInit {
       const next = this.secondsLeft() - 1;
       this.secondsLeft.set(Math.max(0, next));
       if (next <= 0) {
-        this.advanceQuestion();
+        this.advanceQuestion(true);
       }
     }, 1000);
   }

@@ -98,6 +98,7 @@
 
           @case ('canvas_connect') {
             <app-canvas-connect
+              [questionKey]="q._id"
               [colors]="q.canvasConfig?.colors ?? ['blue', 'yellow', 'red', 'green']"
               [requiredPairs]="q.canvasConfig?.requiredPairs ?? 4"
               (solved)="onCanvasSolved($event)"
@@ -143,9 +144,11 @@
 
         <div class="exam-footer">
           <span class="no-back-note">لا يمكن الرجوع للأسئلة السابقة · النسخ والتصوير ممنوعان</span>
-          <button type="button" class="btn btn-primary" (click)="advanceQuestion()">
-            {{ isLastQuestion() ? 'تسليم الاختبار وعرض النتيجة' : 'السؤال التالي' }}
-          </button>
+          @if (q.questionType !== 'memory_preview') {
+            <button type="button" class="btn btn-primary" (click)="advanceQuestion()">
+              {{ isLastQuestion() ? 'تسليم الاختبار وعرض النتيجة' : 'السؤال التالي' }}
+            </button>
+          }
         </div>
         </div>
 

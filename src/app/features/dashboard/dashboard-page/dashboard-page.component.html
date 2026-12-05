@@ -87,7 +87,7 @@
         <app-bulk-purchase-form
           [baseExamPrice]="data.baseExamPrice"
           [paymentInfo]="paymentInfo()"
-          (purchased)="refreshData()"
+          (purchased)="refreshData(true)"
         />
       </div>
 

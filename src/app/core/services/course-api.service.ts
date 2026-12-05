@@ -38,7 +38,6 @@ export class CourseApiService {
       }),
       catchError(() => {
         this.visibleSignal.set(false);
-        this.configLoadedSignal.set(true);
         return of(false);
       }),
       finalize(() => {
@@ -58,6 +57,10 @@ export class CourseApiService {
     if (!visible) {
       this.coursesSignal.set([]);
     }
+  }
+
+  clearCoursesCache(): void {
+    this.coursesSignal.set([]);
   }
 
   loadCourses(): Observable<ApiResponse<CourseSummary[]>> {

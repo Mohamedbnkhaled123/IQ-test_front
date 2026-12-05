@@ -5,7 +5,7 @@
         <div class="head-badges">
           <span class="badge badge-info">{{ ageText() }}</span>
           <span class="badge badge-info">{{ levelText() }}</span>
-          <span class="badge badge-success">معاينة مجانية (<bdi>Scrap</bdi>)</span>
+          <span class="badge badge-success">معاينة مجانية</span>
         </div>
         <h3>
           {{ sheet().title }}
@@ -63,23 +63,25 @@
           <div class="skills-box">
             <h4>المهارات المستهدفة</h4>
             <div class="skill-tags">
-              @for (skill of sheet().skills; track skill) {
+              @for (skill of sheet().skills; track $index) {
                 <span class="badge badge-info">{{ skill }}</span>
               }
             </div>
           </div>
         }
 
-        <div class="modal-actions">
-          <a
-            class="btn btn-secondary full-btn"
-            [href]="sheet().previewUrl"
-            target="_blank"
-            rel="noopener"
-          >
-            فتح المعاينة في نافذة مستقلة
-          </a>
-        </div>
+        @if (safeExternalUrl(); as externalUrl) {
+          <div class="modal-actions">
+            <a
+              class="btn btn-secondary full-btn"
+              [href]="externalUrl"
+              target="_blank"
+              rel="noopener"
+            >
+              فتح المعاينة في نافذة مستقلة
+            </a>
+          </div>
+        }
       </aside>
     </div>
   </div>
