@@ -1,9 +1,10 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, catchError, map, of, tap } from 'rxjs';
 import {
   ExamAnswerPayload,
   ExamResult,
+  ExamSectionSummary,
   StartExamResponse,
   SubmitExamResponse
 } from '../models/exam.model';
@@ -13,8 +14,24 @@ import { ApiResponse } from '../models/user.model';
 export class ExamApiService {
   private readonly http = inject(HttpClient);
   private readonly activeSessionSignal = signal<StartExamResponse | null>(null);
+  private readonly sectionSummariesSignal = signal<Record<number, ExamSectionSummary>>({});
 
   readonly activeSession = this.activeSessionSignal.asReadonly();
+  readonly sectionSummaries = this.sectionSummariesSignal.asReadonly();
+
+  loadPublicSummary(): Observable<Record<number, ExamSectionSummary>> {
+    return this.http.get<ApiResponse<ExamSectionSummary[]>>('/api/exam/summary').pipe(
+      map((res) => {
+        const mapped: Record<number, ExamSectionSummary> = {};
+        for (const item of res.data ?? []) {
+          mapped[item.section] = item;
+        }
+        return mapped;
+      }),
+      tap((mapped) => this.sectionSummariesSignal.set(mapped)),
+      catchError(() => of(this.sectionSummariesSignal()))
+    );
+  }
 
   startExam(): Observable<ApiResponse<StartExamResponse>> {
     return this.http.post<ApiResponse<StartExamResponse>>('/api/exam/start', {}).pipe(

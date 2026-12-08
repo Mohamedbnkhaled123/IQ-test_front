@@ -7,7 +7,7 @@
 
 .canvas-status {
   width: 100%;
-  max-width: 520px;
+  max-width: 680px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -17,8 +17,8 @@
 
 .connect-canvas {
   width: 100%;
-  max-width: 520px;
-  aspect-ratio: 520 / 320;
+  max-width: 680px;
+  aspect-ratio: 680 / 440;
   background: var(--bg-subtle);
   border: 2px solid var(--border-color);
   border-radius: var(--radius-md);

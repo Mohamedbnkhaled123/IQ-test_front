@@ -42,6 +42,7 @@
       <app-module-intro
         [moduleInfo]="currentModuleMeta()"
         [questionCount]="currentModuleQuestions().length"
+        [totalSeconds]="currentModuleTotalSeconds()"
         [completedModuleTitle]="completedModuleTitle()"
         (startModule)="onStartModule()"
       />

@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnInit,
   computed,
   inject,
   signal
@@ -15,10 +16,11 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SelfIqRating } from '../../../core/models/user.model';
 import { AuthApiService } from '../../../core/services/auth-api.service';
+import { ExamApiService } from '../../../core/services/exam-api.service';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { SpotlightDirective } from '../../../shared/directives/spotlight.directive';
-import { EXAM_MODULES } from '../../exam/exam-runner/exam-modules.config';
+import { EXAM_MODULES, formatDurationSeconds } from '../../exam/exam-runner/exam-modules.config';
 
 type AuthTab = 'register' | 'login';
 
@@ -29,9 +31,10 @@ type AuthTab = 'register' | 'login';
   styleUrl: './iq-test-register.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class IqTestRegisterComponent {
+export class IqTestRegisterComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authApi = inject(AuthApiService);
+  private readonly examApi = inject(ExamApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -41,6 +44,7 @@ export class IqTestRegisterComponent {
   readonly dobSignal = signal<string>('');
   readonly isLoggedIn = this.authApi.isUserLoggedIn;
   readonly currentUser = this.authApi.currentUser;
+  readonly sectionSummaries = this.examApi.sectionSummaries;
 
   readonly iqRatings: SelfIqRating[] = ['ذكاء عالي', 'ذكاء متوسط', 'أقل من المتوسط'];
   readonly modules = EXAM_MODULES;
@@ -95,6 +99,14 @@ export class IqTestRegisterComponent {
     }
     return Math.max(0, age);
   });
+
+  ngOnInit(): void {
+    this.examApi.loadPublicSummary().subscribe();
+  }
+
+  moduleDurationLabel(section: number): string {
+    return formatDurationSeconds(this.sectionSummaries()[section]?.totalSeconds);
+  }
 
   switchTab(tab: AuthTab): void {
     this.activeTab.set(tab);

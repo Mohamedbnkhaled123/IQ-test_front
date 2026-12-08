@@ -99,9 +99,9 @@ export function buildCanvasNodes(
   const bottomColors = [...topColors].reverse();
   const count = topColors.length;
   const stepX = width / (count + 1);
-  const radius = Math.min(24, Math.max(16, stepX * 0.24));
-  const topY = height * 0.18;
-  const bottomY = height * 0.82;
+  const radius = Math.min(22, Math.max(16, stepX * 0.2));
+  const topY = height * 0.24;
+  const bottomY = height * 0.76;
   const nodes: ColorNode[] = [];
 
   for (let i = 0; i < count; i++) {

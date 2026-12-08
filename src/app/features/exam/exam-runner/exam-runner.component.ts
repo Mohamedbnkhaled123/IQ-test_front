@@ -92,6 +92,10 @@ export class ExamRunnerComponent implements OnInit {
     return s && q ? s.questions.filter((item) => item.section === q.section) : [];
   });
 
+  readonly currentModuleTotalSeconds = computed<number>(() =>
+    this.currentModuleQuestions().reduce((sum, item) => sum + (Number(item.timeLimitSeconds) || 0), 0)
+  );
+
   readonly currentModulePosition = computed<number>(() => {
     const q = this.currentQuestion();
     const list = this.currentModuleQuestions();

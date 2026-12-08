@@ -17,6 +17,12 @@ export interface ExamAnswerPayload {
   solved?: boolean;
 }
 
+export interface ExamSectionSummary {
+  section: number;
+  questionCount: number;
+  totalSeconds: number;
+}
+
 export interface StartExamResponse {
   attemptId: string;
   grantId: string;
