@@ -69,6 +69,20 @@ export interface PersonalityTrait {
   traitValue: string;
 }
 
+export interface ResultAnswerReviewItem {
+  questionId: string;
+  section: number;
+  sectionTitle: string;
+  order: number;
+  prompt: string;
+  questionType: string;
+  userAnswer: string;
+  expectedAnswer: string;
+  isCorrect: boolean;
+  earnedPoints: number;
+  maxPoints: number;
+}
+
 export interface ExamResult {
   attemptId: string;
   examineeName: string;
@@ -80,6 +94,7 @@ export interface ExamResult {
   iqScore: number;
   iqClassification: string;
   personalityProfile: PersonalityTrait[];
+  answerBreakdown?: ResultAnswerReviewItem[];
 }
 
 export interface GrantSummary {

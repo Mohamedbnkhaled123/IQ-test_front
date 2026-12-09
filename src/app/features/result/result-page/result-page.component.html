@@ -77,5 +77,86 @@
         <a routerLink="/dashboard" class="btn btn-primary">العودة إلى لوحة التحكم</a>
       </div>
     </div>
+
+    @if (answerBreakdown().length > 0) {
+      <section class="card temp-review-card" aria-labelledby="temp-review-heading">
+        <div class="review-header">
+          <div>
+            <span class="review-kicker">عرض مؤقت لمراجعة التصحيح</span>
+            <h3 id="temp-review-heading">تفصيل الإجابات الصحيحة والخاطئة</h3>
+          </div>
+          <div class="review-summary-badges">
+            <span class="badge badge-success tabular-num">صحيحة: {{ correctCount() }}</span>
+            <span class="badge badge-danger tabular-num">خاطئة: {{ wrongCount() }}</span>
+          </div>
+        </div>
+
+        <div class="review-filters" role="tablist" aria-label="تصفية الإجابات">
+          <button
+            type="button"
+            class="btn btn-sm"
+            [class]="reviewFilter() === 'all' ? 'btn-primary' : 'btn-secondary'"
+            (click)="setReviewFilter('all')"
+          >
+            الكل ({{ answerBreakdown().length }})
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            [class]="reviewFilter() === 'correct' ? 'btn-primary' : 'btn-secondary'"
+            (click)="setReviewFilter('correct')"
+          >
+            الصحيحة فقط ({{ correctCount() }})
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            [class]="reviewFilter() === 'wrong' ? 'btn-primary' : 'btn-secondary'"
+            (click)="setReviewFilter('wrong')"
+          >
+            الخاطئة فقط ({{ wrongCount() }})
+          </button>
+        </div>
+
+        @if (filteredBreakdown().length === 0) {
+          <p class="review-empty">لا توجد أسئلة ضمن هذا التصنيف.</p>
+        } @else {
+          <div class="review-list">
+            @for (item of filteredBreakdown(); track item.questionId) {
+              <article
+                class="review-item"
+                [class.review-item--correct]="item.isCorrect"
+                [class.review-item--wrong]="!item.isCorrect"
+              >
+                <div class="review-item-top">
+                  <span class="review-meta tabular-num">
+                    القسم {{ item.section }} ({{ item.sectionTitle }}) · سؤال #{{ item.order }}
+                  </span>
+                  <div class="review-status-group">
+                    <span class="badge" [class]="item.isCorrect ? 'badge-success' : 'badge-danger'">
+                      {{ item.isCorrect ? 'إجابة صحيحة' : 'إجابة خاطئة' }}
+                    </span>
+                    <span class="review-points tabular-num">{{ item.earnedPoints }} / {{ item.maxPoints }}</span>
+                  </div>
+                </div>
+
+                <p class="review-prompt">{{ item.prompt }}</p>
+
+                <div class="review-answers-grid">
+                  <div class="answer-cell">
+                    <span class="answer-label">إجابتك:</span>
+                    <strong class="answer-value">{{ item.userAnswer }}</strong>
+                  </div>
+                  <div class="answer-cell">
+                    <span class="answer-label">الإجابة المعتمدة:</span>
+                    <strong class="answer-value answer-expected">{{ item.expectedAnswer }}</strong>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
   }
 </section>

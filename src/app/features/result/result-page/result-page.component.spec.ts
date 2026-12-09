@@ -37,6 +37,34 @@ describe('ResultPageComponent', () => {
                   personalityProfile: [
                     { traitName: 'المسئولية', traitValue: 'عالية' },
                     { traitName: 'الذكاء', traitValue: 'اجتماعي' }
+                  ],
+                  answerBreakdown: [
+                    {
+                      questionId: 'q1',
+                      section: 1,
+                      sectionTitle: 'المهارات',
+                      order: 1,
+                      prompt: 'ما هو العدد التالي؟',
+                      questionType: 'text',
+                      userAnswer: '12',
+                      expectedAnswer: '12',
+                      isCorrect: true,
+                      earnedPoints: 2,
+                      maxPoints: 2
+                    },
+                    {
+                      questionId: 'q2',
+                      section: 3,
+                      sectionTitle: 'الحسابات الذهنية',
+                      order: 1,
+                      prompt: 'ما هو ناتج العملية؟',
+                      questionType: 'text',
+                      userAnswer: '32',
+                      expectedAnswer: '24',
+                      isCorrect: false,
+                      earnedPoints: 0,
+                      maxPoints: 3
+                    }
                   ]
                 }
               })
@@ -55,5 +83,25 @@ describe('ResultPageComponent', () => {
     expect(host.textContent).toContain('تقرير نتيجة اختبار الذكاء وتحليل الشخصية');
     expect(host.textContent).toContain('أحمد علي');
     expect(host.textContent).toContain('2 صفات');
+  });
+
+  it('renders temporary detailed correct/wrong breakdown and filters properly', () => {
+    const fixture = TestBed.createComponent(ResultPageComponent);
+    fixture.detectChanges();
+
+    const comp = fixture.componentInstance;
+    expect(comp.correctCount()).toBe(1);
+    expect(comp.wrongCount()).toBe(1);
+    expect(comp.filteredBreakdown().length).toBe(2);
+
+    comp.setReviewFilter('wrong');
+    fixture.detectChanges();
+    expect(comp.filteredBreakdown().length).toBe(1);
+    expect(comp.filteredBreakdown()[0].userAnswer).toBe('32');
+
+    comp.setReviewFilter('correct');
+    fixture.detectChanges();
+    expect(comp.filteredBreakdown().length).toBe(1);
+    expect(comp.filteredBreakdown()[0].userAnswer).toBe('12');
   });
 });
