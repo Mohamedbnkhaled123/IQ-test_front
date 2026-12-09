@@ -19,7 +19,11 @@
           </div>
           <div class="amount-box">
             <span>المبلغ المطلوب</span>
-            <strong>{{ requiredAmount() }} ج.م</strong>
+            @if (requiredAmount() !== null) {
+              <strong>{{ requiredAmount() }} ج.م</strong>
+            } @else {
+              <strong>—</strong>
+            }
           </div>
         </div>
 
@@ -74,7 +78,7 @@
           <button
             type="button"
             class="btn btn-primary"
-            [disabled]="submitting()"
+            [disabled]="submitting() || requiredAmount() === null"
             (click)="submitPayment()"
           >
             {{ submitting() ? 'جاري فحص الإيصال بالذكاء الاصطناعي...' : 'تأكيد الدفع والانتقال للاختبار' }}

@@ -515,9 +515,72 @@ table.data-table th {
 }
 
 @media print {
+  :root,
+  :root[data-theme='dark'] {
+    --bg-page: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-surface-solid: #ffffff;
+    --bg-subtle: #f3f4f6;
+    --text-primary: #0c1322;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+    --text-on-primary: #ffffff;
+    --color-primary: #0d1520;
+    --color-primary-hover: #1b2a40;
+    --color-primary-soft: rgba(13, 21, 32, 0.08);
+    --color-gold: #92400e;
+    --color-gold-deep: #78350f;
+    --color-gold-line: rgba(146, 64, 14, 0.45);
+    --color-success: #15803d;
+    --color-success-soft: rgba(21, 128, 61, 0.12);
+    --border-color: rgba(15, 23, 42, 0.16);
+    --border-strong: rgba(15, 23, 42, 0.28);
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0c1322 !important;
+  }
+
   app-navbar,
   app-neural-backdrop {
     display: none !important;
+  }
+
+  table.data-table {
+    display: table !important;
+    width: 100% !important;
+  }
+
+  table.data-table thead {
+    display: table-header-group !important;
+  }
+
+  table.data-table tbody {
+    display: table-row-group !important;
+  }
+
+  table.data-table tr {
+    display: table-row !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  table.data-table th,
+  table.data-table td {
+    display: table-cell !important;
+    width: auto !important;
+    padding-block: 0.45rem !important;
+    padding-inline: 0.65rem !important;
+    border-bottom: 1px solid var(--border-color) !important;
+  }
+
+  table.data-table td::before {
+    display: none !important;
+    content: none !important;
   }
 }
 

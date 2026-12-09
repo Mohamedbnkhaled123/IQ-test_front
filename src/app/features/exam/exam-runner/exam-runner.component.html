@@ -74,6 +74,8 @@
           <div class="timer-fill" [style.width.%]="timerPercent()"></div>
         </div>
 
+        <p class="read-carefully-strip" role="note">اقرأ السؤال جيداً وركّز قبل الإجابة</p>
+
         <h2 class="question-prompt">{{ q.prompt }}</h2>
 
         @if (q.imageUrl) {
@@ -122,33 +124,45 @@
           }
 
           @default {
-            <div class="form-field answer-field">
-              <label for="answer-input">إجابتك</label>
-              <input
-                id="answer-input"
-                type="text"
-                class="form-control"
-                [attr.inputmode]="q.inputConstraint === 'numbers_only' ? 'numeric' : 'text'"
-                [appInputConstraint]="q.inputConstraint"
-                [value]="textAnswer()"
-                (input)="onTextInput($event)"
-                placeholder="اكتب إجابتك هنا"
-                autocomplete="off"
-              />
-              @if (q.inputConstraint === 'numbers_only') {
-                <small class="constraint-note">يُسمح بإدخال الأرقام فقط.</small>
-              } @else if (q.inputConstraint === 'letters_only') {
-                <small class="constraint-note">يُسمح بإدخال الحروف فقط بدون أرقام.</small>
-              }
-            </div>
+            @for (activeQ of [q]; track activeQ._id) {
+              <div class="form-field answer-field">
+                <label for="answer-input">إجابتك</label>
+                <input
+                  #answerInput
+                  id="answer-input"
+                  type="text"
+                  class="form-control"
+                  [attr.inputmode]="activeQ.inputConstraint === 'numbers_only' ? 'numeric' : 'text'"
+                  [appInputConstraint]="activeQ.inputConstraint"
+                  [value]="textAnswer()"
+                  (input)="onTextInput($event)"
+                  (keydown.enter)="onTextEnter($event)"
+                  placeholder="اكتب إجابتك هنا"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                />
+                @if (activeQ.inputConstraint === 'numbers_only') {
+                  <small class="constraint-note">يُسمح بإدخال الأرقام فقط.</small>
+                } @else if (activeQ.inputConstraint === 'letters_only') {
+                  <small class="constraint-note">يُسمح بإدخال الحروف فقط بدون أرقام.</small>
+                }
+              </div>
+            }
           }
         }
 
         <div class="exam-footer">
           <span class="no-back-note">لا يمكن الرجوع للأسئلة السابقة · النسخ والتصوير ممنوعان</span>
           @if (q.questionType !== 'memory_preview') {
-            <button type="button" class="btn btn-primary" (click)="advanceQuestion()">
-              {{ isLastQuestion() ? 'تسليم الاختبار وعرض النتيجة' : 'السؤال التالي' }}
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="!hasCurrentAnswer() || submitting()"
+              (click)="advanceQuestion()"
+            >
+              {{ isLastQuestion() ? 'تسليم الاختبار وعرض النتيجة' : 'تأكيد الإجابة والانتقال' }}
             </button>
           }
         </div>

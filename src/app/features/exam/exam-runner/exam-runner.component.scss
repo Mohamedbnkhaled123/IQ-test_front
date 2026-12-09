@@ -185,6 +185,18 @@
   transition: width 0.35s linear;
 }
 
+.read-carefully-strip {
+  margin: 0 0 var(--space-sm);
+  padding-block: 0.4rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-soft);
+  border-inline-start: 3px solid var(--color-gold);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
 .question-prompt {
   margin: 0 0 var(--space-md);
   font-size: 1.25rem;

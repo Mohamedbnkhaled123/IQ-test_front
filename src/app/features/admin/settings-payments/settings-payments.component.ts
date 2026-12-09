@@ -5,10 +5,11 @@ import { PaymentRecord } from '../../../core/models/payment.model';
 import { AdminApiService } from '../../../core/services/admin-api.service';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
+import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'app-settings-payments',
-  imports: [ReactiveFormsModule, DatePipe, AlertBannerComponent],
+  imports: [ReactiveFormsModule, DatePipe, AlertBannerComponent, LoadingSpinnerComponent],
   templateUrl: './settings-payments.component.html',
   styleUrl: './settings-payments.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -20,23 +21,27 @@ export class SettingsPaymentsComponent implements OnInit {
   readonly payments = input<PaymentRecord[]>([]);
   readonly settingsSaved = output<void>();
 
+  readonly loadingSettings = signal<boolean>(true);
+  readonly settingsLoaded = signal<boolean>(false);
   readonly saving = signal<boolean>(false);
   readonly successMessage = signal<string>('');
   readonly errorMessage = signal<string>('');
 
-  readonly settingsForm = this.fb.nonNullable.group({
+  readonly settingsForm = this.fb.group({
     examTitle: ['', [Validators.required]],
-    baseExamPrice: [250, [Validators.required, Validators.min(0)]],
-    retakeMultiplier: [2, [Validators.required, Validators.min(1)]],
-    iqScaleMin: [70, [Validators.required]],
-    iqScaleMax: [145, [Validators.required]],
-    lowMax: [89, [Validators.required]],
-    averageMax: [115, [Validators.required]]
+    baseExamPrice: [null as number | null, [Validators.required, Validators.min(0)]],
+    retakeMultiplier: [null as number | null, [Validators.required, Validators.min(1)]],
+    iqScaleMin: [null as number | null, [Validators.required]],
+    iqScaleMax: [null as number | null, [Validators.required]],
+    lowMax: [null as number | null, [Validators.required]],
+    averageMax: [null as number | null, [Validators.required]]
   });
 
   ngOnInit(): void {
+    this.loadingSettings.set(true);
     this.adminApi.loadSettings().subscribe({
       next: (res) => {
+        this.loadingSettings.set(false);
         const s = res.data;
         if (s) {
           this.settingsForm.patchValue({
@@ -48,22 +53,35 @@ export class SettingsPaymentsComponent implements OnInit {
             lowMax: s.iqBands.lowMax,
             averageMax: s.iqBands.averageMax
           });
+          this.settingsLoaded.set(true);
         }
       },
       error: (err: unknown) => {
+        this.loadingSettings.set(false);
         this.errorMessage.set(parseHttpError(err, 'تعذر تحميل الإعدادات').message);
       }
     });
   }
 
   saveSettings(): void {
-    if (this.settingsForm.invalid || this.saving()) {
+    if (this.settingsForm.invalid || this.saving() || !this.settingsLoaded()) {
+      return;
+    }
+    const raw = this.settingsForm.getRawValue();
+    if (
+      raw.examTitle === null ||
+      raw.baseExamPrice === null ||
+      raw.retakeMultiplier === null ||
+      raw.iqScaleMin === null ||
+      raw.iqScaleMax === null ||
+      raw.lowMax === null ||
+      raw.averageMax === null
+    ) {
       return;
     }
     this.saving.set(true);
     this.successMessage.set('');
     this.errorMessage.set('');
-    const raw = this.settingsForm.getRawValue();
     this.adminApi
       .updateSettings({
         examTitle: raw.examTitle,

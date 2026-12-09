@@ -4,48 +4,52 @@
   <app-alert-banner type="success" [message]="successMessage()" />
   <app-alert-banner type="danger" [message]="errorMessage()" />
 
-  <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()" class="settings-grid">
-    <div class="form-field full-span">
-      <label for="set-title">عنوان الاختبار</label>
-      <input id="set-title" type="text" class="form-control" formControlName="examTitle" />
-    </div>
+  @if (loadingSettings()) {
+    <app-loading-spinner label="جاري تحميل الإعدادات من قاعدة البيانات..." />
+  } @else if (settingsLoaded()) {
+    <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()" class="settings-grid">
+      <div class="form-field full-span">
+        <label for="set-title">عنوان الاختبار</label>
+        <input id="set-title" type="text" class="form-control" formControlName="examTitle" />
+      </div>
 
-    <div class="form-field">
-      <label for="set-price">السعر الأساسي (ج.م)</label>
-      <input id="set-price" type="number" class="form-control" formControlName="baseExamPrice" />
-    </div>
+      <div class="form-field">
+        <label for="set-price">السعر الأساسي (ج.م)</label>
+        <input id="set-price" type="number" class="form-control" formControlName="baseExamPrice" />
+      </div>
 
-    <div class="form-field">
-      <label for="set-mult">مضاعف سعر الإعادة</label>
-      <input id="set-mult" type="number" class="form-control" formControlName="retakeMultiplier" />
-    </div>
+      <div class="form-field">
+        <label for="set-mult">مضاعف سعر الإعادة</label>
+        <input id="set-mult" type="number" class="form-control" formControlName="retakeMultiplier" />
+      </div>
 
-    <div class="form-field">
-      <label for="set-min">أدنى درجة IQ</label>
-      <input id="set-min" type="number" class="form-control" formControlName="iqScaleMin" />
-    </div>
+      <div class="form-field">
+        <label for="set-min">أدنى درجة IQ</label>
+        <input id="set-min" type="number" class="form-control" formControlName="iqScaleMin" />
+      </div>
 
-    <div class="form-field">
-      <label for="set-max">أقصى درجة IQ</label>
-      <input id="set-max" type="number" class="form-control" formControlName="iqScaleMax" />
-    </div>
+      <div class="form-field">
+        <label for="set-max">أقصى درجة IQ</label>
+        <input id="set-max" type="number" class="form-control" formControlName="iqScaleMax" />
+      </div>
 
-    <div class="form-field">
-      <label for="set-low">حد أقل من المتوسط (lowMax)</label>
-      <input id="set-low" type="number" class="form-control" formControlName="lowMax" />
-    </div>
+      <div class="form-field">
+        <label for="set-low">حد أقل من المتوسط (lowMax)</label>
+        <input id="set-low" type="number" class="form-control" formControlName="lowMax" />
+      </div>
 
-    <div class="form-field">
-      <label for="set-avg">حد الذكاء المتوسط (averageMax)</label>
-      <input id="set-avg" type="number" class="form-control" formControlName="averageMax" />
-    </div>
+      <div class="form-field">
+        <label for="set-avg">حد الذكاء المتوسط (averageMax)</label>
+        <input id="set-avg" type="number" class="form-control" formControlName="averageMax" />
+      </div>
 
-    <div class="full-span">
-      <button type="submit" class="btn btn-primary" [disabled]="saving()">
-        {{ saving() ? 'جاري الحفظ...' : 'حفظ الإعدادات' }}
-      </button>
-    </div>
-  </form>
+      <div class="full-span">
+        <button type="submit" class="btn btn-primary" [disabled]="saving() || settingsForm.invalid">
+          {{ saving() ? 'جاري الحفظ...' : 'حفظ الإعدادات' }}
+        </button>
+      </div>
+    </form>
+  }
 </div>
 
 <div class="card sub-card">

@@ -29,12 +29,13 @@ export class PaymentPageComponent implements OnInit {
   readonly previewUrl = signal<string | null>(null);
   readonly failureInfo = signal<PaymentFailureInfo | null>(null);
 
-  readonly requiredAmount = computed<number>(() => {
+  readonly requiredAmount = computed<number | null>(() => {
     const dash = this.dashboard();
     if (dash) {
       return dash.nextAttemptPrice;
     }
-    return this.paymentInfo()?.baseExamPrice ?? 250;
+    const info = this.paymentInfo();
+    return info ? info.baseExamPrice : null;
   });
 
   readonly fallbackWhatsappUrl = computed<string>(() => {
@@ -46,7 +47,8 @@ export class PaymentPageComponent implements OnInit {
     const name = dash?.user?.name ?? '';
     const phone = dash?.user?.phone ?? '';
     const amount = this.requiredAmount();
-    const text = `مرحباً، واجهت مشكلة في تأكيد إيصال الدفع للاختبار.\nالاسم: ${name}\nالتليفون: ${phone}\nالمبلغ المطلوب: ${amount} ج.م`;
+    const amountText = amount !== null ? `${amount} ج.م` : 'غير محدد';
+    const text = `مرحباً، واجهت مشكلة في تأكيد إيصال الدفع للاختبار.\nالاسم: ${name}\nالتليفون: ${phone}\nالمبلغ المطلوب: ${amountText}`;
     const digits = info.whatsappNumber.replace(/\D/g, '');
     return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
   });

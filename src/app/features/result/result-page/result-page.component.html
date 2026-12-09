@@ -9,6 +9,14 @@
       <a routerLink="/dashboard" class="btn btn-secondary">العودة للوحة التحكم</a>
     </div>
   } @else if (result(); as res) {
+    <header class="card result-brand-header">
+      <app-brand-logo size="md" />
+      <div class="result-brand-copy">
+        <span class="result-brand-kicker">منصة الذكاء وتحليل الشخصية</span>
+        <h1>تقرير نتيجة اختبار الذكاء وتحليل الشخصية</h1>
+      </div>
+    </header>
+
     <div class="card hero-result">
       <div class="iq-circle">
         <span class="iq-caption">معدل الذكاء IQ</span>
@@ -40,7 +48,7 @@
     </div>
 
     <div class="card">
-      <h3>تقرير تحليل الشخصية (10 صفات)</h3>
+      <h3>تقرير تحليل الشخصية ({{ res.personalityProfile.length }} صفات)</h3>
       <div class="table-wrap">
         <table class="data-table">
           <thead>

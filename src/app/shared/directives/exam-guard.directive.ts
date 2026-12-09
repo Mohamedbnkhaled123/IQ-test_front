@@ -23,112 +23,18 @@ export class ExamGuardDirective implements OnInit {
 
   ngOnInit(): void {
     const win = this.doc.defaultView;
-    if (!win) {
-      return;
-    }
+    if (!win) return;
 
-    const onBlockClipboard = (e: Event): void => {
-      if (!this.guardEnabled()) return;
-      e.preventDefault();
-      e.stopPropagation();
-      this.violation.emit('نسخ أو قص محتوى الأسئلة غير مسموح أثناء الاختبار.');
-    };
-
-    const onContextMenu = (e: MouseEvent): void => {
-      if (!this.guardEnabled()) return;
-      e.preventDefault();
-      e.stopPropagation();
-    };
-
-    const onDragStart = (e: DragEvent): void => {
-      if (!this.guardEnabled()) return;
-      e.preventDefault();
-    };
-
-    const onSelectStart = (e: Event): void => {
-      if (!this.guardEnabled()) return;
-      const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
-        return;
-      }
-      e.preventDefault();
-    };
-
-    const onKeyDown = (e: KeyboardEvent): void => {
-      if (!this.guardEnabled()) return;
-      const key = e.key.toLowerCase();
-      const ctrlOrMeta = e.ctrlKey || e.metaKey;
-
-      if (e.key === 'PrintScreen' || e.code === 'PrintScreen') {
-        e.preventDefault();
-        this.triggerScreenshotCurtain('تم رصد محاولة التقاط الشاشة. تصوير الأسئلة غير مسموح.');
-        return;
-      }
-
-      if (e.metaKey && e.shiftKey && ['s', '3', '4', '5'].includes(key)) {
-        e.preventDefault();
-        this.triggerScreenshotCurtain('التقاط لقطة شاشة غير مسموح أثناء جلسة الاختبار.');
-        return;
-      }
-
-      if (e.key === 'F12' || (ctrlOrMeta && e.shiftKey && ['i', 'j', 'c'].includes(key))) {
-        e.preventDefault();
-        this.violation.emit('فتح أدوات المطور غير مسموح أثناء الاختبار.');
-        return;
-      }
-
-      if (ctrlOrMeta && ['c', 'x', 'a', 's', 'p', 'u'].includes(key)) {
-        const target = e.target as HTMLElement | null;
-        const isTypingInput =
-          target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
-        if (isTypingInput && key === 'a') {
-          return;
-        }
-        e.preventDefault();
-        if (key === 'p' || key === 's') {
-          this.triggerScreenshotCurtain('طباعة أو حفظ صفحة الاختبار غير مسموح.');
-        } else {
-          this.violation.emit('نسخ محتوى الأسئلة غير مسموح أثناء الاختبار.');
-        }
-      }
-    };
-
-    const onKeyUp = (e: KeyboardEvent): void => {
-      if (!this.guardEnabled()) return;
-      if (e.key === 'PrintScreen' || e.code === 'PrintScreen') {
-        this.triggerScreenshotCurtain('تم رصد محاولة التقاط الشاشة. تصوير الأسئلة غير مسموح.');
-      }
-    };
-
-    const onVisibilityChange = (): void => {
-      if (!this.guardEnabled()) return;
-      if (this.doc.hidden) {
-        this.clearReleaseTimer();
-        this.maskChange.emit(true);
-      } else {
-        this.maskChange.emit(false);
-      }
-    };
-
-    const isCoarsePointer = (): boolean =>
-      Boolean(win.matchMedia?.('(pointer: coarse)').matches);
-
-    const onWindowBlur = (): void => {
-      if (!this.guardEnabled()) return;
-      const activeTag = this.doc.activeElement?.tagName;
-      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || isCoarsePointer()) {
-        return;
-      }
-      this.clearReleaseTimer();
-      this.maskChange.emit(true);
-    };
-
-    const onWindowFocus = (): void => {
-      if (!this.guardEnabled()) return;
-      if (!this.releaseTimer) {
-        this.maskChange.emit(false);
-      }
-    };
+    const onBlockClipboard = (e: Event): void => this.handleBlockClipboard(e);
+    const onContextMenu = (e: MouseEvent): void => this.handlePreventIfActive(e, true);
+    const onDragStart = (e: DragEvent): void => this.handlePreventIfActive(e, false);
+    const onSelectStart = (e: Event): void => this.handleSelectStart(e);
+    const onKeyDown = (e: KeyboardEvent): void => this.handleKeyDown(e);
+    const onKeyUp = (e: KeyboardEvent): void => this.handleKeyUp(e);
+    const onVisibilityChange = (): void => this.handleVisibilityChange();
+    const onWindowBlur = (): void => this.handleWindowBlur(win);
+    const onWindowFocus = (): void => this.handleWindowFocus();
+    const onHideImmediate = (): void => this.handleHideImmediate();
 
     this.doc.addEventListener('copy', onBlockClipboard, true);
     this.doc.addEventListener('cut', onBlockClipboard, true);
@@ -140,6 +46,8 @@ export class ExamGuardDirective implements OnInit {
     win.addEventListener('keyup', onKeyUp, true);
     win.addEventListener('blur', onWindowBlur);
     win.addEventListener('focus', onWindowFocus);
+    win.addEventListener('pagehide', onHideImmediate);
+    win.addEventListener('beforeprint', onHideImmediate);
 
     this.destroyRef.onDestroy(() => {
       this.clearReleaseTimer();
@@ -153,7 +61,100 @@ export class ExamGuardDirective implements OnInit {
       win.removeEventListener('keyup', onKeyUp, true);
       win.removeEventListener('blur', onWindowBlur);
       win.removeEventListener('focus', onWindowFocus);
+      win.removeEventListener('pagehide', onHideImmediate);
+      win.removeEventListener('beforeprint', onHideImmediate);
     });
+  }
+
+  private handleBlockClipboard(e: Event): void {
+    if (!this.guardEnabled()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.violation.emit('نسخ أو قص محتوى الأسئلة غير مسموح أثناء الاختبار.');
+  }
+
+  private handlePreventIfActive(e: Event, stopProp: boolean): void {
+    if (!this.guardEnabled()) return;
+    e.preventDefault();
+    if (stopProp) e.stopPropagation();
+  }
+
+  private handleSelectStart(e: Event): void {
+    if (!this.guardEnabled()) return;
+    const target = e.target as HTMLElement | null;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    e.preventDefault();
+  }
+
+  private handleKeyDown(e: KeyboardEvent): void {
+    if (!this.guardEnabled()) return;
+    const key = e.key.toLowerCase();
+    const ctrlOrMeta = e.ctrlKey || e.metaKey;
+    if (e.key === 'PrintScreen' || e.code === 'PrintScreen') {
+      e.preventDefault();
+      this.triggerScreenshotCurtain('تم رصد محاولة التقاط الشاشة. تصوير الأسئلة غير مسموح.');
+      return;
+    }
+    if (
+      (e.metaKey && e.shiftKey && ['s', 'r', '3', '4', '5'].includes(key)) ||
+      (e.ctrlKey && e.shiftKey && ['s', 'r'].includes(key))
+    ) {
+      e.preventDefault();
+      this.triggerScreenshotCurtain('التقاط لقطة شاشة أو تسجيلها غير مسموح أثناء جلسة الاختبار.');
+      return;
+    }
+    if (e.key === 'F12' || (ctrlOrMeta && e.shiftKey && ['i', 'j', 'c'].includes(key))) {
+      e.preventDefault();
+      this.violation.emit('فتح أدوات المطور غير مسموح أثناء الاختبار.');
+      return;
+    }
+    if (ctrlOrMeta && ['c', 'x', 'a', 's', 'p', 'u'].includes(key)) {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') && key === 'a') return;
+      e.preventDefault();
+      if (key === 'p' || key === 's') {
+        this.triggerScreenshotCurtain('طباعة أو حفظ صفحة الاختبار غير مسموح.');
+      } else {
+        this.violation.emit('نسخ محتوى الأسئلة غير مسموح أثناء الاختبار.');
+      }
+    }
+  }
+
+  private handleKeyUp(e: KeyboardEvent): void {
+    if (!this.guardEnabled()) return;
+    if (e.key === 'PrintScreen' || e.code === 'PrintScreen') {
+      this.triggerScreenshotCurtain('تم رصد محاولة التقاط الشاشة. تصوير الأسئلة غير مسموح.');
+    }
+  }
+
+  private handleVisibilityChange(): void {
+    if (!this.guardEnabled()) return;
+    if (this.doc.hidden) {
+      this.clearReleaseTimer();
+      this.maskChange.emit(true);
+    } else {
+      this.maskChange.emit(false);
+    }
+  }
+
+  private handleWindowBlur(win: Window): void {
+    if (!this.guardEnabled()) return;
+    const activeTag = this.doc.activeElement?.tagName;
+    const isCoarse = Boolean(win.matchMedia?.('(pointer: coarse)').matches);
+    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || isCoarse) return;
+    this.clearReleaseTimer();
+    this.maskChange.emit(true);
+  }
+
+  private handleWindowFocus(): void {
+    if (!this.guardEnabled() || this.releaseTimer) return;
+    this.maskChange.emit(false);
+  }
+
+  private handleHideImmediate(): void {
+    if (!this.guardEnabled()) return;
+    this.clearReleaseTimer();
+    this.maskChange.emit(true);
   }
 
   private triggerScreenshotCurtain(message: string): void {

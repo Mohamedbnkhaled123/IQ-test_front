@@ -6,11 +6,12 @@ import { ExamResult } from '../../../core/models/exam.model';
 import { ExamApiService } from '../../../core/services/exam-api.service';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
+import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'app-result-page',
-  imports: [RouterLink, DatePipe, AlertBannerComponent, LoadingSpinnerComponent],
+  imports: [RouterLink, DatePipe, AlertBannerComponent, BrandLogoComponent, LoadingSpinnerComponent],
   templateUrl: './result-page.component.html',
   styleUrl: './result-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

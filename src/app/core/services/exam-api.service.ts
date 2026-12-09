@@ -5,6 +5,8 @@ import {
   ExamAnswerPayload,
   ExamResult,
   ExamSectionSummary,
+  SaveProgressPayload,
+  SaveProgressResponse,
   StartExamResponse,
   SubmitExamResponse
 } from '../models/exam.model';
@@ -40,6 +42,16 @@ export class ExamApiService {
           this.activeSessionSignal.set(res.data);
         }
       })
+    );
+  }
+
+  saveProgress(
+    attemptId: string,
+    payload: SaveProgressPayload
+  ): Observable<ApiResponse<SaveProgressResponse>> {
+    return this.http.patch<ApiResponse<SaveProgressResponse>>(
+      `/api/exam/${attemptId}/progress`,
+      payload
     );
   }
 

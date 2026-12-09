@@ -28,7 +28,25 @@ export interface StartExamResponse {
   grantId: string;
   startedAt: string;
   examTitle: string;
+  resumed?: boolean;
+  currentQuestionIndex?: number;
+  remainingSeconds?: number | null;
+  questionStarted?: boolean;
+  readyToSubmit?: boolean;
+  savedAnswers?: ExamAnswerPayload[];
   questions: StudentQuestion[];
+}
+
+export interface SaveProgressPayload {
+  currentQuestionIndex: number;
+  answer?: ExamAnswerPayload;
+  questionStarted?: boolean;
+}
+
+export interface SaveProgressResponse {
+  attemptId: string;
+  currentQuestionIndex: number;
+  currentQuestionStartedAt?: string | null;
 }
 
 export interface SubmitExamResponse {

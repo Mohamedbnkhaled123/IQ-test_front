@@ -60,3 +60,11 @@
 .node-silver {
   fill: var(--silver-bright);
 }
+
+@media print {
+  .logo-emblem,
+  .emblem-svg {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
