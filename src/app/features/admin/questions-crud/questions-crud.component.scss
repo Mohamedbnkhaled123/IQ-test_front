@@ -308,12 +308,23 @@
   min-width: 0;
 }
 
-.opt-key-input {
-  width: 58px;
-  flex: 0 0 58px;
-  text-align: center;
-  padding-inline: 0.35rem;
-  font-weight: 600;
+.opt-key-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.canvas-preview-wrap {
+  max-width: 680px;
 }
 
 .opt-label-input {
@@ -352,24 +363,6 @@
 
 .opt-del-btn {
   flex-shrink: 0;
-}
-
-.traits-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-block-start: var(--space-xs);
-  padding-inline-start: 0.25rem;
-}
-
-.trait-pill {
-  font-size: 0.78rem;
-  padding-block: 0.15rem;
-  padding-inline: 0.5rem;
-  border-radius: 999px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
 }
 
 .col-answer {

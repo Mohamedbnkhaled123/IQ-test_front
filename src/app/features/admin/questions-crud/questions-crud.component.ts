@@ -21,6 +21,7 @@ import { compressImageFile } from '../../../core/utils/compress-image.util';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import { CanvasConnectComponent } from '../../exam/canvas-connect/canvas-connect.component';
 import {
   AnswerSummaryBadge,
   formatAdminAnswerSummary,
@@ -30,7 +31,7 @@ import {
 
 @Component({
   selector: 'app-questions-crud',
-  imports: [ReactiveFormsModule, AlertBannerComponent, LoadingSpinnerComponent],
+  imports: [ReactiveFormsModule, AlertBannerComponent, LoadingSpinnerComponent, CanvasConnectComponent],
   templateUrl: './questions-crud.component.html',
   styleUrl: './questions-crud.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -50,6 +51,8 @@ export class QuestionsCrudComponent implements OnInit {
   readonly editingId = signal<string | null>(null);
   readonly editingMeta = signal<string>('');
   readonly editingOptions = signal<QuestionOption[]>([]);
+  readonly editingCanvasColors = signal<string[]>(['blue', 'yellow', 'red', 'green']);
+  readonly editingCanvasPairs = signal<number>(4);
   readonly previewUrl = signal<string>('');
   readonly selectedFileName = signal<string>('');
   readonly previewBroken = signal<boolean>(false);
@@ -107,6 +110,8 @@ export class QuestionsCrudComponent implements OnInit {
     this.editingId.set(q._id);
     this.editingMeta.set(`ق${q.section} · #${q.order}`);
     this.editingOptions.set(q.options.map((opt) => ({ ...opt })));
+    this.editingCanvasColors.set(q.canvasConfig?.colors?.length ? [...q.canvasConfig.colors] : ['blue', 'yellow', 'red', 'green']);
+    this.editingCanvasPairs.set(q.canvasConfig?.requiredPairs ?? 4);
     this.form.patchValue({
       section: q.section,
       sectionTitle: q.sectionTitle,
@@ -159,6 +164,8 @@ export class QuestionsCrudComponent implements OnInit {
     this.editingId.set(null);
     this.editingMeta.set('');
     this.editingOptions.set([]);
+    this.editingCanvasColors.set(['blue', 'yellow', 'red', 'green']);
+    this.editingCanvasPairs.set(4);
     this.setPreviewUrl('');
     this.selectedFileName.set('');
     this.form.reset({
@@ -202,10 +209,10 @@ export class QuestionsCrudComponent implements OnInit {
     this.form.controls.gridCorrectCell.setValue(cellNumber);
   }
 
-  updateOption(index: number, field: 'key' | 'label', event: Event): void {
-    const target = event.target as HTMLInputElement;
+  updateOptionLabel(index: number, event: Event): void {
+    const target = event.target as HTMLInputElement | HTMLTextAreaElement;
     this.editingOptions.update((opts) =>
-      opts.map((opt, i) => (i === index ? { ...opt, [field]: target.value } : opt))
+      opts.map((opt, i) => (i === index ? { ...opt, label: target.value } : opt))
     );
   }
 
@@ -357,6 +364,12 @@ export class QuestionsCrudComponent implements OnInit {
         rows: Number(raw.gridRows) || 2,
         cols: Number(raw.gridCols) || 3,
         correctCellIndex: Math.max(0, (Number(raw.gridCorrectCell) || 1) - 1)
+      };
+    }
+    if (raw.questionType === 'canvas_connect') {
+      payload.canvasConfig = {
+        colors: this.editingCanvasColors(),
+        requiredPairs: this.editingCanvasPairs()
       };
     }
     return payload;

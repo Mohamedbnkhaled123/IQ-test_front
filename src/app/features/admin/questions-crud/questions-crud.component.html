@@ -196,6 +196,22 @@
       </div>
     }
 
+    @if (form.controls.questionType.value === 'canvas_connect') {
+      <div class="full-span options-editor">
+        <div class="options-head">
+          <strong>معاينة لوحة التوصيل التفاعلية</strong>
+          <span class="badge badge-info tabular-num">{{ editingCanvasPairs() }} أزواج ألوان</span>
+        </div>
+        <div class="canvas-preview-wrap">
+          <app-canvas-connect
+            [questionKey]="editingId() ?? 'new-canvas'"
+            [colors]="editingCanvasColors()"
+            [requiredPairs]="editingCanvasPairs()"
+          />
+        </div>
+      </div>
+    }
+
     <div class="form-field full-span">
       <label for="q-note">ملاحظة للأدمن</label>
       <input id="q-note" type="text" class="form-control" formControlName="adminNote" />
@@ -205,48 +221,26 @@
       <div class="full-span options-editor">
         <div class="options-head">
           <div class="options-title-group">
-            <strong>اختيارات السؤال (MCQ)</strong>
-            @if (form.controls.section.value === 4) {
-              <span class="badge badge-info">تحليل شخصية · بدون إجابة صحيحة/خاطئة</span>
-            } @else if (hasSelectedCorrectOption()) {
-              <span class="badge badge-success">تم تحديد الإجابة الصحيحة</span>
-            } @else {
-              <span class="badge badge-warning">يرجى تحديد الإجابة الصحيحة</span>
+            <strong>الاختيارات</strong>
+            @if (form.controls.section.value !== 4 && !hasSelectedCorrectOption()) {
+              <span class="badge badge-warning">حدد الإجابة الصحيحة</span>
             }
           </div>
           <button type="button" class="btn btn-secondary btn-xs" (click)="addOption()">+ إضافة خيار</button>
         </div>
 
-        @if (form.controls.section.value === 4) {
-          <p class="mcq-hint">
-            أسئلة القسم الرابع تقيس الصفات الشخصية؛ لا يوجد خيار «صحيح» أو «خاطئ»، وإنما كل خيار يُسجّل السمة الشخصية المرتبطة به.
-          </p>
-        } @else {
-          <p class="mcq-hint">
-            اختر زر الدائرة بجانب الخيار الصحيح لتحديده كإجابة معتمدة للتصحيح التلقائي.
-          </p>
-        }
-
         @for (opt of editingOptions(); track $index) {
           <div class="opt-block" [class.is-correct]="form.controls.section.value !== 4 && opt.isCorrect">
             <div class="opt-row">
               <div class="opt-inputs">
-                <input
-                  type="text"
-                  class="form-control opt-key-input"
-                  dir="ltr"
-                  placeholder="a"
-                  aria-label="مفتاح الخيار"
-                  [value]="opt.key"
-                  (input)="updateOption($index, 'key', $event)"
-                />
+                <span class="opt-key-badge" dir="ltr">{{ opt.key }}</span>
                 <input
                   type="text"
                   class="form-control opt-label-input"
                   placeholder="نص الخيار"
                   aria-label="نص الخيار"
                   [value]="opt.label"
-                  (input)="updateOption($index, 'label', $event)"
+                  (input)="updateOptionLabel($index, $event)"
                 />
               </div>
               <div class="opt-actions">
@@ -258,20 +252,12 @@
                       [checked]="!!opt.isCorrect"
                       (change)="markCorrectOption($index)"
                     />
-                    <span>{{ opt.isCorrect ? '✓ صحيحة' : 'تعيين كصحيحة' }}</span>
+                    <span>{{ opt.isCorrect ? '✓ صحيحة' : 'صحيحة' }}</span>
                   </label>
                 }
                 <button type="button" class="btn btn-danger btn-xs opt-del-btn" (click)="removeOption($index)">حذف</button>
               </div>
             </div>
-
-            @if (form.controls.section.value === 4 && opt.traitImpacts && opt.traitImpacts.length > 0) {
-              <div class="traits-row">
-                @for (impact of opt.traitImpacts; track $index) {
-                  <span class="trait-pill">{{ impact.traitName }}: {{ impact.traitValue }}</span>
-                }
-              </div>
-            }
           </div>
         }
       </div>
