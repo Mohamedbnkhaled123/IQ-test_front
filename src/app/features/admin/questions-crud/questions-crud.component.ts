@@ -192,6 +192,16 @@ export class QuestionsCrudComponent implements OnInit {
     this.editingOptions.update((opts) => selectCorrectMcqOption(opts, index));
   }
 
+  gridCellNumbers(): number[] {
+    const rows = Math.max(1, Math.min(6, Number(this.form.controls.gridRows.value) || 2));
+    const cols = Math.max(1, Math.min(6, Number(this.form.controls.gridCols.value) || 3));
+    return Array.from({ length: rows * cols }, (_, i) => i + 1);
+  }
+
+  selectGridCell(cellNumber: number): void {
+    this.form.controls.gridCorrectCell.setValue(cellNumber);
+  }
+
   updateOption(index: number, field: 'key' | 'label', event: Event): void {
     const target = event.target as HTMLInputElement;
     this.editingOptions.update((opts) =>

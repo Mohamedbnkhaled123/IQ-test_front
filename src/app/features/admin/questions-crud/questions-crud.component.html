@@ -159,21 +159,39 @@
     @if (form.controls.questionType.value === 'memory_grid') {
       <div class="full-span options-editor">
         <div class="options-head">
-          <strong>إعدادات شبكة الذاكرة</strong>
+          <div class="options-title-group">
+            <strong>إعدادات شبكة الذاكرة</strong>
+            <span class="badge badge-success tabular-num">المربع الصحيح: رقم {{ form.controls.gridCorrectCell.value }}</span>
+          </div>
         </div>
         <div class="grid-config-row">
           <div class="form-field">
             <label for="q-grid-rows">عدد الصفوف</label>
-            <input id="q-grid-rows" type="number" min="1" class="form-control" formControlName="gridRows" />
+            <input id="q-grid-rows" type="number" min="1" max="6" class="form-control" formControlName="gridRows" />
           </div>
           <div class="form-field">
             <label for="q-grid-cols">عدد الأعمدة</label>
-            <input id="q-grid-cols" type="number" min="1" class="form-control" formControlName="gridCols" />
+            <input id="q-grid-cols" type="number" min="1" max="6" class="form-control" formControlName="gridCols" />
           </div>
-          <div class="form-field">
-            <label for="q-grid-correct">رقم المربع الصحيح (يبدأ من 1)</label>
-            <input id="q-grid-correct" type="number" min="1" class="form-control" formControlName="gridCorrectCell" />
-          </div>
+        </div>
+        <p class="mcq-hint">اضغط على المربع الصحيح داخل الشبكة:</p>
+        <div
+          class="mini-memory-grid"
+          [style.grid-template-columns]="'repeat(' + (form.controls.gridCols.value || 3) + ', minmax(48px, 68px))'"
+        >
+          @for (cellNum of gridCellNumbers(); track cellNum) {
+            <button
+              type="button"
+              class="mini-grid-cell tabular-num"
+              [class.is-selected]="form.controls.gridCorrectCell.value === cellNum"
+              (click)="selectGridCell(cellNum)"
+            >
+              <span>{{ cellNum }}</span>
+              @if (form.controls.gridCorrectCell.value === cellNum) {
+                <small>✓</small>
+              }
+            </button>
+          }
         </div>
       </div>
     }
@@ -212,20 +230,39 @@
         @for (opt of editingOptions(); track $index) {
           <div class="opt-block" [class.is-correct]="form.controls.section.value !== 4 && opt.isCorrect">
             <div class="opt-row">
-              <input type="text" class="form-control" placeholder="المفتاح (a)" [value]="opt.key" (input)="updateOption($index, 'key', $event)" />
-              <input type="text" class="form-control" placeholder="نص الخيار" [value]="opt.label" (input)="updateOption($index, 'label', $event)" />
-              @if (form.controls.section.value !== 4) {
-                <label class="correct-radio-pill" [class.is-selected]="opt.isCorrect">
-                  <input
-                    type="radio"
-                    name="mcq-correct-option"
-                    [checked]="!!opt.isCorrect"
-                    (change)="markCorrectOption($index)"
-                  />
-                  <span>{{ opt.isCorrect ? '✓ الإجابة الصحيحة' : 'تعيين كإجابة صحيحة' }}</span>
-                </label>
-              }
-              <button type="button" class="btn btn-danger btn-xs" (click)="removeOption($index)">حذف</button>
+              <div class="opt-inputs">
+                <input
+                  type="text"
+                  class="form-control opt-key-input"
+                  dir="ltr"
+                  placeholder="a"
+                  aria-label="مفتاح الخيار"
+                  [value]="opt.key"
+                  (input)="updateOption($index, 'key', $event)"
+                />
+                <input
+                  type="text"
+                  class="form-control opt-label-input"
+                  placeholder="نص الخيار"
+                  aria-label="نص الخيار"
+                  [value]="opt.label"
+                  (input)="updateOption($index, 'label', $event)"
+                />
+              </div>
+              <div class="opt-actions">
+                @if (form.controls.section.value !== 4) {
+                  <label class="correct-radio-pill" [class.is-selected]="opt.isCorrect">
+                    <input
+                      type="radio"
+                      name="mcq-correct-option"
+                      [checked]="!!opt.isCorrect"
+                      (change)="markCorrectOption($index)"
+                    />
+                    <span>{{ opt.isCorrect ? '✓ صحيحة' : 'تعيين كصحيحة' }}</span>
+                  </label>
+                }
+                <button type="button" class="btn btn-danger btn-xs opt-del-btn" (click)="removeOption($index)">حذف</button>
+              </div>
             </div>
 
             @if (form.controls.section.value === 4 && opt.traitImpacts && opt.traitImpacts.length > 0) {
