@@ -219,15 +219,119 @@
   background: var(--bg-subtle);
   padding: var(--space-md);
   border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
   margin-block-end: var(--space-md);
+}
+
+.options-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+.mcq-hint {
+  margin: 0 0 var(--space-sm);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.grid-config-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+}
+
+.opt-block {
+  padding: var(--space-xs);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  margin-block-end: var(--space-xs);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.opt-block.is-correct {
+  border-color: var(--color-success);
+  background: var(--color-success-soft, var(--bg-surface));
 }
 
 .opt-row {
   display: grid;
-  grid-template-columns: 0.7fr 2fr auto auto;
+  grid-template-columns: 0.6fr 2fr auto auto;
   gap: var(--space-sm);
   align-items: center;
-  margin-block-end: var(--space-xs);
+}
+
+.correct-radio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block: 0.4rem;
+  padding-inline: 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.correct-radio-pill.is-selected {
+  border-color: var(--color-success);
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.traits-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-block-start: var(--space-xs);
+  padding-inline-start: 0.25rem;
+}
+
+.trait-pill {
+  font-size: 0.78rem;
+  padding-block: 0.15rem;
+  padding-inline: 0.5rem;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.col-answer {
+  min-width: 170px;
+}
+
+.answer-chip {
+  display: inline-block;
+  padding-block: 0.2rem;
+  padding-inline: 0.55rem;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border: 1px solid var(--border-color);
+}
+
+.answer-chip-ok {
+  background: var(--color-success-soft, var(--bg-subtle));
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.answer-chip-warn {
+  background: var(--color-warning-soft, var(--bg-subtle));
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.answer-chip-muted {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
 }
 
 .filter-pills {
@@ -266,7 +370,8 @@
 
 @media (max-width: 600px) {
   .q-form-grid,
-  .opt-row {
+  .opt-row,
+  .grid-config-row {
     grid-template-columns: 1fr;
   }
 }

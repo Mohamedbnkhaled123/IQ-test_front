@@ -21,6 +21,12 @@ import { compressImageFile } from '../../../core/utils/compress-image.util';
 import { parseHttpError } from '../../../core/utils/http-error.util';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import {
+  AnswerSummaryBadge,
+  formatAdminAnswerSummary,
+  hasMissingCorrectOption,
+  selectCorrectMcqOption
+} from './questions-crud.helper';
 
 @Component({
   selector: 'app-questions-crud',
@@ -56,6 +62,10 @@ export class QuestionsCrudComponent implements OnInit {
     return sec === 0 ? list : list.filter((q) => q.section === sec);
   });
 
+  readonly hasSelectedCorrectOption = computed<boolean>(() =>
+    this.editingOptions().some((opt) => Boolean(opt.isCorrect))
+  );
+
   readonly form = this.fb.nonNullable.group({
     section: [1, [Validators.required, Validators.min(1), Validators.max(4)]],
     sectionTitle: ['المهارات والتركيز والذاكرة البصرية', [Validators.required]],
@@ -67,6 +77,9 @@ export class QuestionsCrudComponent implements OnInit {
     timeLimitSeconds: [15, [Validators.required, Validators.min(1)]],
     points: [2, [Validators.required, Validators.min(0)]],
     acceptedAnswersText: [''],
+    gridRows: [2, [Validators.min(1)]],
+    gridCols: [3, [Validators.min(1)]],
+    gridCorrectCell: [1, [Validators.min(1)]],
     isActive: [true],
     adminNote: ['']
   });
@@ -105,6 +118,9 @@ export class QuestionsCrudComponent implements OnInit {
       timeLimitSeconds: q.timeLimitSeconds,
       points: q.points,
       acceptedAnswersText: q.acceptedAnswers.join('\n'),
+      gridRows: q.gridConfig?.rows ?? 2,
+      gridCols: q.gridConfig?.cols ?? 3,
+      gridCorrectCell: (q.gridConfig?.correctCellIndex ?? 0) + 1,
       isActive: q.isActive,
       adminNote: q.adminNote
     });
@@ -112,6 +128,10 @@ export class QuestionsCrudComponent implements OnInit {
     this.selectedFileName.set('');
     this.clearFeedback();
     this.scrollToEditor();
+  }
+
+  answerSummary(q: AdminQuestion): AnswerSummaryBadge {
+    return formatAdminAnswerSummary(q);
   }
 
   questionTypeLabel(type: QuestionType): string {
@@ -152,6 +172,9 @@ export class QuestionsCrudComponent implements OnInit {
       timeLimitSeconds: 15,
       points: 2,
       acceptedAnswersText: '',
+      gridRows: 2,
+      gridCols: 3,
+      gridCorrectCell: 1,
       isActive: true,
       adminNote: ''
     });
@@ -165,14 +188,14 @@ export class QuestionsCrudComponent implements OnInit {
     ]);
   }
 
-  updateOption(index: number, field: 'key' | 'label' | 'isCorrect', event: Event): void {
+  markCorrectOption(index: number): void {
+    this.editingOptions.update((opts) => selectCorrectMcqOption(opts, index));
+  }
+
+  updateOption(index: number, field: 'key' | 'label', event: Event): void {
     const target = event.target as HTMLInputElement;
     this.editingOptions.update((opts) =>
-      opts.map((opt, i) => {
-        if (i !== index) return opt;
-        if (field === 'isCorrect') return { ...opt, isCorrect: target.checked };
-        return { ...opt, [field]: target.value };
-      })
+      opts.map((opt, i) => (i === index ? { ...opt, [field]: target.value } : opt))
     );
   }
 
@@ -241,6 +264,11 @@ export class QuestionsCrudComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
+    const raw = this.form.getRawValue();
+    if (hasMissingCorrectOption(Number(raw.section), raw.questionType, this.editingOptions())) {
+      this.errorMessage.set('يرجى تحديد الإجابة الصحيحة من بين الاختيارات قبل الحفظ.');
+      return;
+    }
     this.saving.set(true);
     this.clearFeedback();
     const payload = this.buildPayload();
@@ -299,7 +327,7 @@ export class QuestionsCrudComponent implements OnInit {
       .split(/[\n,،]+/)
       .map((item) => item.trim())
       .filter((item) => item.length > 0);
-    return {
+    const payload: QuestionPayload = {
       section: Number(raw.section),
       sectionTitle: raw.sectionTitle.trim(),
       order: Number(raw.order),
@@ -314,6 +342,14 @@ export class QuestionsCrudComponent implements OnInit {
       isActive: raw.isActive,
       adminNote: raw.adminNote.trim()
     };
+    if (raw.questionType === 'memory_grid') {
+      payload.gridConfig = {
+        rows: Number(raw.gridRows) || 2,
+        cols: Number(raw.gridCols) || 3,
+        correctCellIndex: Math.max(0, (Number(raw.gridCorrectCell) || 1) - 1)
+      };
+    }
+    return payload;
   }
 
   private clearFeedback(): void {
