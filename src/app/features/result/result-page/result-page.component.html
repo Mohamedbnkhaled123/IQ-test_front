@@ -19,8 +19,10 @@
 
     <div class="card hero-result">
       <div class="iq-circle">
-        <span class="iq-caption">معدل الذكاء IQ</span>
-        <strong class="iq-number">{{ res.iqScore }}</strong>
+        <span class="iq-caption">درجة الذكاء</span>
+        <strong class="iq-number tabular-num">
+          {{ res.iqScore }}@if (res.iqScaleMax) {<span class="iq-max">/{{ res.iqScaleMax }}</span>}
+        </strong>
       </div>
       <div class="iq-meta">
         <h2>{{ res.examineeName }}</h2>

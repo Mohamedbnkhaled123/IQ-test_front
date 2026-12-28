@@ -62,8 +62,15 @@
 }
 
 .iq-number {
-  font-size: 2.2rem;
+  font-size: 2.15rem;
   line-height: 1.1;
+  direction: ltr;
+}
+
+.iq-max {
+  font-size: 1.05rem;
+  font-weight: 600;
+  opacity: 0.85;
 }
 
 .iq-meta h2 {

@@ -32,8 +32,9 @@ describe('ResultPageComponent', () => {
                   },
                   rawScore: 52,
                   maxScore: 61,
-                  iqScore: 134,
-                  iqClassification: 'ذكاء عالي',
+                  iqScore: 26,
+                  iqScaleMax: 30,
+                  iqClassification: 'عالي',
                   personalityProfile: [
                     { traitName: 'المسئولية', traitValue: 'عالية' },
                     { traitName: 'الذكاء', traitValue: 'اجتماعي' }
@@ -82,6 +83,8 @@ describe('ResultPageComponent', () => {
     expect(host.querySelector('.result-brand-header app-brand-logo')).toBeTruthy();
     expect(host.textContent).toContain('تقرير نتيجة اختبار الذكاء وتحليل الشخصية');
     expect(host.textContent).toContain('أحمد علي');
+    expect(host.textContent).toContain('26/30');
+    expect(host.textContent).toContain('عالي');
     expect(host.textContent).toContain('2 صفات');
   });
 

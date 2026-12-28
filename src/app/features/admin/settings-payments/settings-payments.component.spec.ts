@@ -43,7 +43,7 @@ describe('SettingsPaymentsComponent', () => {
     expect(host.textContent).toContain('فشل الخادم');
   });
 
-  it('populates form strictly from API settings without hardcoded values', () => {
+  it('populates form and dynamic iqLevels strictly from API settings without hardcoded values', () => {
     loadSettingsSpy.mockReturnValue(
       of({
         success: true,
@@ -51,9 +51,16 @@ describe('SettingsPaymentsComponent', () => {
           examTitle: 'اختبار الذكاء وتحليل الشخصية للبالغين',
           baseExamPrice: 300,
           retakeMultiplier: 2,
-          iqScaleMin: 70,
-          iqScaleMax: 145,
-          iqBands: { lowMax: 89, averageMax: 115 }
+          iqScaleMin: 0,
+          iqScaleMax: 30,
+          iqLevels: [
+            { min: 0, max: 5, label: 'منخفض جداً' },
+            { min: 6, max: 10, label: 'منخفض' },
+            { min: 11, max: 17, label: 'متوسط' },
+            { min: 18, max: 23, label: 'فوق المتوسط' },
+            { min: 24, max: 27, label: 'عالي' },
+            { min: 28, max: 30, label: 'عالي جداً' }
+          ]
         }
       })
     );
@@ -64,6 +71,8 @@ describe('SettingsPaymentsComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(comp.settingsLoaded()).toBe(true);
     expect(comp.settingsForm.controls.baseExamPrice.value).toBe(300);
+    expect(comp.settingsForm.controls.iqScaleMax.value).toBe(30);
+    expect(comp.iqLevels().length).toBe(6);
     expect(host.querySelector('form')).toBeTruthy();
   });
 });

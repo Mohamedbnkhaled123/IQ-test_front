@@ -229,7 +229,15 @@
           <button type="button" class="btn btn-secondary btn-xs" (click)="addOption()">+ إضافة خيار</button>
         </div>
 
-        @for (opt of editingOptions(); track $index) {
+        @if (form.controls.section.value === 4) {
+          <datalist id="personality-trait-suggestions">
+            @for (traitName of knownTraitNames(); track traitName) {
+              <option [value]="traitName"></option>
+            }
+          </datalist>
+        }
+
+        @for (opt of editingOptions(); track $index; let optIdx = $index) {
           <div class="opt-block" [class.is-correct]="form.controls.section.value !== 4 && opt.isCorrect">
             <div class="opt-row">
               <div class="opt-inputs">
@@ -240,7 +248,7 @@
                   placeholder="نص الخيار"
                   aria-label="نص الخيار"
                   [value]="opt.label"
-                  (input)="updateOptionLabel($index, $event)"
+                  (input)="updateOptionLabel(optIdx, $event)"
                 />
               </div>
               <div class="opt-actions">
@@ -250,14 +258,60 @@
                       type="radio"
                       name="mcq-correct-option"
                       [checked]="!!opt.isCorrect"
-                      (change)="markCorrectOption($index)"
+                      (change)="markCorrectOption(optIdx)"
                     />
                     <span>{{ opt.isCorrect ? '✓ صحيحة' : 'صحيحة' }}</span>
                   </label>
                 }
-                <button type="button" class="btn btn-danger btn-xs opt-del-btn" (click)="removeOption($index)">حذف</button>
+                <button type="button" class="btn btn-danger btn-xs opt-del-btn" (click)="removeOption(optIdx)">حذف</button>
               </div>
             </div>
+
+            @if (form.controls.section.value === 4) {
+              <div class="trait-editor">
+                @for (impact of opt.traitImpacts || []; track $index; let tIdx = $index) {
+                  <div class="trait-edit-row">
+                    <input
+                      type="text"
+                      class="form-control trait-input"
+                      list="personality-trait-suggestions"
+                      placeholder="الصفة (مثال: التعبير اللفظي)"
+                      aria-label="اسم الصفة الشخصية"
+                      [value]="impact.traitName"
+                      (input)="updateTraitImpact(optIdx, tIdx, 'traitName', $event)"
+                    />
+                    <input
+                      type="text"
+                      class="form-control trait-input"
+                      placeholder="القيمة (مثال: مرن / عالي)"
+                      aria-label="قيمة الصفة الشخصية"
+                      [value]="impact.traitValue"
+                      (input)="updateTraitImpact(optIdx, tIdx, 'traitValue', $event)"
+                    />
+                    <select
+                      class="form-control trait-priority-select"
+                      aria-label="أولوية التأثير"
+                      [value]="impact.priority"
+                      (change)="updateTraitImpact(optIdx, tIdx, 'priority', $event)"
+                    >
+                      <option value="primary">أساسي</option>
+                      <option value="fallback">احتياطي</option>
+                    </select>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-xs trait-remove-btn"
+                      title="حذف الصفة"
+                      (click)="removeTraitImpact(optIdx, tIdx)"
+                    >
+                      ×
+                    </button>
+                  </div>
+                }
+                <button type="button" class="btn btn-secondary btn-xs add-trait-btn" (click)="addTraitImpact(optIdx)">
+                  + ربط صفة شخصية
+                </button>
+              </div>
+            }
           </div>
         }
       </div>

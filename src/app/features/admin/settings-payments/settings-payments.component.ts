@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { IqLevel } from '../../../core/models/admin.model';
 import { PaymentRecord } from '../../../core/models/payment.model';
 import { AdminApiService } from '../../../core/services/admin-api.service';
 import { parseHttpError } from '../../../core/utils/http-error.util';
@@ -24,6 +25,7 @@ export class SettingsPaymentsComponent implements OnInit {
   readonly loadingSettings = signal<boolean>(true);
   readonly settingsLoaded = signal<boolean>(false);
   readonly saving = signal<boolean>(false);
+  readonly iqLevels = signal<IqLevel[]>([]);
   readonly successMessage = signal<string>('');
   readonly errorMessage = signal<string>('');
 
@@ -31,10 +33,8 @@ export class SettingsPaymentsComponent implements OnInit {
     examTitle: ['', [Validators.required]],
     baseExamPrice: [null as number | null, [Validators.required, Validators.min(0)]],
     retakeMultiplier: [null as number | null, [Validators.required, Validators.min(1)]],
-    iqScaleMin: [null as number | null, [Validators.required]],
-    iqScaleMax: [null as number | null, [Validators.required]],
-    lowMax: [null as number | null, [Validators.required]],
-    averageMax: [null as number | null, [Validators.required]]
+    iqScaleMin: [null as number | null, [Validators.required, Validators.min(0)]],
+    iqScaleMax: [null as number | null, [Validators.required, Validators.min(1)]]
   });
 
   ngOnInit(): void {
@@ -49,10 +49,9 @@ export class SettingsPaymentsComponent implements OnInit {
             baseExamPrice: s.baseExamPrice,
             retakeMultiplier: s.retakeMultiplier,
             iqScaleMin: s.iqScaleMin,
-            iqScaleMax: s.iqScaleMax,
-            lowMax: s.iqBands.lowMax,
-            averageMax: s.iqBands.averageMax
+            iqScaleMax: s.iqScaleMax
           });
+          this.iqLevels.set(Array.isArray(s.iqLevels) ? s.iqLevels.map((lvl) => ({ ...lvl })) : []);
           this.settingsLoaded.set(true);
         }
       },
@@ -61,6 +60,29 @@ export class SettingsPaymentsComponent implements OnInit {
         this.errorMessage.set(parseHttpError(err, 'تعذر تحميل الإعدادات').message);
       }
     });
+  }
+
+  addLevel(): void {
+    const list = this.iqLevels();
+    const nextMin = list.length ? list[list.length - 1].max + 1 : Number(this.settingsForm.controls.iqScaleMin.value ?? 0);
+    const scaleMax = Number(this.settingsForm.controls.iqScaleMax.value ?? nextMin);
+    this.iqLevels.update((items) => [...items, { min: nextMin, max: Math.max(nextMin, scaleMax), label: '' }]);
+  }
+
+  updateLevel(index: number, field: 'min' | 'max' | 'label', event: Event): void {
+    const val = (event.target as HTMLInputElement).value;
+    this.iqLevels.update((items) =>
+      items.map((lvl, i) => {
+        if (i !== index) return lvl;
+        if (field === 'label') return { ...lvl, label: val };
+        const parsed = Number(val);
+        return { ...lvl, [field]: Number.isFinite(parsed) ? parsed : 0 };
+      })
+    );
+  }
+
+  removeLevel(index: number): void {
+    this.iqLevels.update((items) => items.filter((_, i) => i !== index));
   }
 
   saveSettings(): void {
@@ -73,15 +95,21 @@ export class SettingsPaymentsComponent implements OnInit {
       raw.baseExamPrice === null ||
       raw.retakeMultiplier === null ||
       raw.iqScaleMin === null ||
-      raw.iqScaleMax === null ||
-      raw.lowMax === null ||
-      raw.averageMax === null
+      raw.iqScaleMax === null
     ) {
+      return;
+    }
+    const levelsError = this.validateLevels(this.iqLevels());
+    if (levelsError) {
+      this.errorMessage.set(levelsError);
       return;
     }
     this.saving.set(true);
     this.successMessage.set('');
     this.errorMessage.set('');
+    const cleanedLevels = this.iqLevels()
+      .map((lvl) => ({ min: Number(lvl.min), max: Number(lvl.max), label: lvl.label.trim() }))
+      .sort((a, b) => a.min - b.min);
     this.adminApi
       .updateSettings({
         examTitle: raw.examTitle,
@@ -89,12 +117,13 @@ export class SettingsPaymentsComponent implements OnInit {
         retakeMultiplier: raw.retakeMultiplier,
         iqScaleMin: raw.iqScaleMin,
         iqScaleMax: raw.iqScaleMax,
-        iqBands: { lowMax: raw.lowMax, averageMax: raw.averageMax }
+        iqLevels: cleanedLevels
       })
       .subscribe({
         next: () => {
           this.saving.set(false);
-          this.successMessage.set('تم حفظ الإعدادات وتحديث التسعير بنجاح.');
+          this.iqLevels.set(cleanedLevels);
+          this.successMessage.set('تم حفظ الإعدادات وتحديث مقياس الذكاء بنجاح.');
           this.settingsSaved.emit();
         },
         error: (err: unknown) => {
@@ -114,5 +143,24 @@ export class SettingsPaymentsComponent implements OnInit {
   confidenceLabel(value: number | null | undefined): string {
     const num = Number(value);
     return Number.isFinite(num) ? `${(num * 100).toFixed(0)}%` : '—';
+  }
+
+  private validateLevels(levels: IqLevel[]): string | null {
+    if (!levels.length) {
+      return 'يرجى إضافة مستوى واحد على الأقل لتقييم الذكاء.';
+    }
+    for (const lvl of levels) {
+      if (!lvl.label.trim()) return 'يرجى إدخال اسم كل مستوى قبل الحفظ.';
+      if (Number(lvl.min) > Number(lvl.max)) {
+        return `نطاق المستوى «${lvl.label}» غير صالح (من أكبر من إلى).`;
+      }
+    }
+    const sorted = [...levels].sort((a, b) => Number(a.min) - Number(b.min));
+    for (let i = 1; i < sorted.length; i += 1) {
+      if (Number(sorted[i].min) <= Number(sorted[i - 1].max)) {
+        return 'يوجد تداخل بين نطاقات مستويات التقييم، يرجى مراجعة الأرقام.';
+      }
+    }
+    return null;
   }
 }

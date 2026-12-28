@@ -24,9 +24,15 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
 import { CanvasConnectComponent } from '../../exam/canvas-connect/canvas-connect.component';
 import {
   AnswerSummaryBadge,
+  addOptionTraitImpact,
+  cloneOptions,
+  collectKnownTraitNames,
   formatAdminAnswerSummary,
   hasMissingCorrectOption,
-  selectCorrectMcqOption
+  removeOptionTraitImpact,
+  sanitizeOptionsForPayload,
+  selectCorrectMcqOption,
+  updateOptionTraitImpact
 } from './questions-crud.helper';
 
 @Component({
@@ -69,6 +75,10 @@ export class QuestionsCrudComponent implements OnInit {
     this.editingOptions().some((opt) => Boolean(opt.isCorrect))
   );
 
+  readonly knownTraitNames = computed<string[]>(() =>
+    collectKnownTraitNames(this.questions())
+  );
+
   readonly form = this.fb.nonNullable.group({
     section: [1, [Validators.required, Validators.min(1), Validators.max(4)]],
     sectionTitle: ['المهارات والتركيز والذاكرة البصرية', [Validators.required]],
@@ -109,7 +119,7 @@ export class QuestionsCrudComponent implements OnInit {
   startEdit(q: AdminQuestion): void {
     this.editingId.set(q._id);
     this.editingMeta.set(`ق${q.section} · #${q.order}`);
-    this.editingOptions.set(q.options.map((opt) => ({ ...opt })));
+    this.editingOptions.set(cloneOptions(q.options));
     this.editingCanvasColors.set(q.canvasConfig?.colors?.length ? [...q.canvasConfig.colors] : ['blue', 'yellow', 'red', 'green']);
     this.editingCanvasPairs.set(q.canvasConfig?.requiredPairs ?? 4);
     this.form.patchValue({
@@ -218,6 +228,26 @@ export class QuestionsCrudComponent implements OnInit {
 
   removeOption(index: number): void {
     this.editingOptions.update((opts) => opts.filter((_, i) => i !== index));
+  }
+
+  addTraitImpact(optionIndex: number): void {
+    this.editingOptions.update((opts) => addOptionTraitImpact(opts, optionIndex));
+  }
+
+  updateTraitImpact(
+    optionIndex: number,
+    impactIndex: number,
+    field: 'traitName' | 'traitValue' | 'priority',
+    event: Event
+  ): void {
+    const value = (event.target as HTMLInputElement | HTMLSelectElement).value;
+    this.editingOptions.update((opts) =>
+      updateOptionTraitImpact(opts, optionIndex, impactIndex, field, value)
+    );
+  }
+
+  removeTraitImpact(optionIndex: number, impactIndex: number): void {
+    this.editingOptions.update((opts) => removeOptionTraitImpact(opts, optionIndex, impactIndex));
   }
 
   onImageUrlInput(event: Event): void {
@@ -355,7 +385,7 @@ export class QuestionsCrudComponent implements OnInit {
       timeLimitSeconds: Number(raw.timeLimitSeconds),
       points: Number(raw.points),
       acceptedAnswers,
-      options: this.editingOptions().filter((o) => o.key.trim() && o.label.trim()),
+      options: sanitizeOptionsForPayload(this.editingOptions()),
       isActive: raw.isActive,
       adminNote: raw.adminNote.trim()
     };

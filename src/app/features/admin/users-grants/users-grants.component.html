@@ -53,7 +53,7 @@
               <th>اسم المفحوص</th>
               <th>رقم المحاولة</th>
               <th>الدرجة الخام</th>
-              <th>معدل IQ</th>
+              <th>درجة الذكاء</th>
               <th>التصنيف</th>
               <th>تاريخ التسليم</th>
             </tr>
@@ -64,7 +64,9 @@
                 <td data-label="اسم المفحوص"><strong>{{ att.examineeName }}</strong></td>
                 <td data-label="رقم المحاولة">#{{ att.attemptNumber }}</td>
                 <td data-label="الدرجة الخام">{{ att.rawScore }} / {{ att.maxScore }}</td>
-                <td data-label="معدل IQ"><strong>{{ att.iqScore }}</strong></td>
+                <td data-label="درجة الذكاء" class="tabular-num">
+                  <strong>{{ att.iqScore }}@if (att.iqScaleMax) { / {{ att.iqScaleMax }} }</strong>
+                </td>
                 <td data-label="التصنيف"><span class="badge badge-info">{{ att.iqClassification }}</span></td>
                 <td data-label="تاريخ التسليم">{{ att.submittedAt | date: 'short' }}</td>
               </tr>

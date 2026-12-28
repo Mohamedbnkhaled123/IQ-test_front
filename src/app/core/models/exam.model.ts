@@ -92,6 +92,7 @@ export interface ExamResult {
   rawScore: number;
   maxScore: number;
   iqScore: number;
+  iqScaleMax?: number | null;
   iqClassification: string;
   personalityProfile: PersonalityTrait[];
   answerBreakdown?: ResultAnswerReviewItem[];

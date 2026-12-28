@@ -365,6 +365,37 @@
   flex-shrink: 0;
 }
 
+.trait-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-block-start: 0.5rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px dashed var(--border-color);
+}
+
+.trait-edit-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 98px auto;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.trait-input,
+.trait-priority-select {
+  font-size: 0.84rem;
+  padding-block: 0.35rem;
+}
+
+.trait-remove-btn {
+  padding-inline: 0.5rem;
+  color: var(--color-danger);
+}
+
+.add-trait-btn {
+  align-self: flex-start;
+}
+
 .col-answer {
   min-width: 170px;
 }
@@ -447,5 +478,9 @@
   .opt-actions {
     justify-content: space-between;
     width: 100%;
+  }
+
+  .trait-edit-row {
+    grid-template-columns: 1fr 1fr;
   }
 }

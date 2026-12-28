@@ -24,23 +24,53 @@
       </div>
 
       <div class="form-field">
-        <label for="set-min">أدنى درجة IQ</label>
-        <input id="set-min" type="number" class="form-control" formControlName="iqScaleMin" />
+        <label for="set-min">أدنى درجة في المقياس</label>
+        <input id="set-min" type="number" min="0" class="form-control" formControlName="iqScaleMin" />
       </div>
 
       <div class="form-field">
-        <label for="set-max">أقصى درجة IQ</label>
-        <input id="set-max" type="number" class="form-control" formControlName="iqScaleMax" />
+        <label for="set-max">أقصى درجة في المقياس</label>
+        <input id="set-max" type="number" min="1" class="form-control" formControlName="iqScaleMax" />
       </div>
 
-      <div class="form-field">
-        <label for="set-low">حد أقل من المتوسط (lowMax)</label>
-        <input id="set-low" type="number" class="form-control" formControlName="lowMax" />
-      </div>
+      <div class="full-span levels-panel">
+        <div class="levels-head">
+          <strong>مستويات تقييم الذكاء ({{ iqLevels().length }})</strong>
+          <button type="button" class="btn btn-secondary btn-xs" (click)="addLevel()">+ إضافة مستوى</button>
+        </div>
 
-      <div class="form-field">
-        <label for="set-avg">حد الذكاء المتوسط (averageMax)</label>
-        <input id="set-avg" type="number" class="form-control" formControlName="averageMax" />
+        @for (lvl of iqLevels(); track $index) {
+          <div class="level-row">
+            <input
+              type="number"
+              min="0"
+              class="form-control level-num"
+              placeholder="من"
+              aria-label="الحد الأدنى للمستوى"
+              [value]="lvl.min"
+              (input)="updateLevel($index, 'min', $event)"
+            />
+            <span class="level-sep">إلى</span>
+            <input
+              type="number"
+              min="0"
+              class="form-control level-num"
+              placeholder="إلى"
+              aria-label="الحد الأقصى للمستوى"
+              [value]="lvl.max"
+              (input)="updateLevel($index, 'max', $event)"
+            />
+            <input
+              type="text"
+              class="form-control level-label"
+              placeholder="اسم المستوى (مثال: متوسط)"
+              aria-label="اسم المستوى"
+              [value]="lvl.label"
+              (input)="updateLevel($index, 'label', $event)"
+            />
+            <button type="button" class="btn btn-danger btn-xs" (click)="removeLevel($index)">حذف</button>
+          </div>
+        }
       </div>
 
       <div class="full-span">

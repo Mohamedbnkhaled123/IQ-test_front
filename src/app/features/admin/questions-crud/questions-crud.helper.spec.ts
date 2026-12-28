@@ -1,8 +1,13 @@
 import { AdminQuestion, QuestionOption } from '../../../core/models/question.model';
 import {
+  addOptionTraitImpact,
+  collectKnownTraitNames,
   formatAdminAnswerSummary,
   hasMissingCorrectOption,
-  selectCorrectMcqOption
+  removeOptionTraitImpact,
+  sanitizeOptionsForPayload,
+  selectCorrectMcqOption,
+  updateOptionTraitImpact
 } from './questions-crud.helper';
 
 function makeQuestion(overrides: Partial<AdminQuestion>): AdminQuestion {
@@ -67,9 +72,16 @@ describe('questions-crud.helper', () => {
     const personalityMcq = makeQuestion({
       section: 4,
       questionType: 'mcq',
-      options: [{ key: 'a', label: 'نعم', isCorrect: false }]
+      options: [
+        {
+          key: 'a',
+          label: 'نعم',
+          isCorrect: false,
+          traitImpacts: [{ traitName: 'التعبير اللفظي', traitValue: 'مرن', priority: 'primary' }]
+        }
+      ]
     });
-    expect(formatAdminAnswerSummary(personalityMcq).tone).toBe('muted');
+    expect(formatAdminAnswerSummary(personalityMcq)).toEqual({ text: 'التعبير اللفظي', tone: 'muted' });
 
     const gridQ = makeQuestion({
       section: 1,
@@ -77,5 +89,25 @@ describe('questions-crud.helper', () => {
       gridConfig: { rows: 2, cols: 3, correctCellIndex: 1 }
     });
     expect(formatAdminAnswerSummary(gridQ)).toEqual({ text: 'المربع رقم 2', tone: 'ok' });
+  });
+
+  it('adds, updates, removes, collects, and sanitizes personality trait impacts', () => {
+    let opts: QuestionOption[] = [{ key: 'a', label: 'نعم', isCorrect: false, traitImpacts: [] }];
+    opts = addOptionTraitImpact(opts, 0);
+    opts = updateOptionTraitImpact(opts, 0, 0, 'traitName', ' التعبير اللفظي ');
+    opts = updateOptionTraitImpact(opts, 0, 0, 'traitValue', ' مرن ');
+    opts = updateOptionTraitImpact(opts, 0, 0, 'priority', 'fallback');
+    opts = addOptionTraitImpact(opts, 0);
+
+    const sanitized = sanitizeOptionsForPayload(opts);
+    expect(sanitized[0].traitImpacts).toEqual([
+      { traitName: 'التعبير اللفظي', traitValue: 'مرن', priority: 'fallback' }
+    ]);
+
+    const traits = collectKnownTraitNames([makeQuestion({ section: 4, options: sanitized })]);
+    expect(traits).toEqual(['التعبير اللفظي']);
+
+    const removed = removeOptionTraitImpact(sanitized, 0, 0);
+    expect(removed[0].traitImpacts).toEqual([]);
   });
 });

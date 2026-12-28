@@ -55,9 +55,9 @@
               <thead>
                 <tr>
                   <th>رقم المحاولة</th>
-                  <th>معدل الذكاء (IQ)</th>
+                  <th>درجة الذكاء</th>
                   <th>التصنيف</th>
-                  <th>الدرجة</th>
+                  <th>الدرجة الخام</th>
                   <th>تاريخ التسليم</th>
                   <th>النتيجة</th>
                 </tr>
@@ -66,9 +66,11 @@
                 @for (attempt of data.myAttempts; track attempt.attemptId) {
                   <tr>
                     <td data-label="رقم المحاولة">#{{ attempt.attemptNumber }}</td>
-                    <td data-label="معدل الذكاء (IQ)"><strong>{{ attempt.iqScore }}</strong></td>
+                    <td data-label="درجة الذكاء" class="tabular-num">
+                      <strong>{{ attempt.iqScore }}@if (attempt.iqScaleMax) { / {{ attempt.iqScaleMax }} }</strong>
+                    </td>
                     <td data-label="التصنيف"><span class="badge badge-info">{{ attempt.iqClassification }}</span></td>
-                    <td data-label="الدرجة">{{ attempt.rawScore }} / {{ attempt.maxScore }}</td>
+                    <td data-label="الدرجة الخام">{{ attempt.rawScore }} / {{ attempt.maxScore }}</td>
                     <td data-label="تاريخ التسليم">{{ attempt.submittedAt | date: 'short' }}</td>
                     <td data-label="النتيجة">
                       <a [routerLink]="['/result', attempt.attemptId]" class="btn btn-secondary btn-sm">
@@ -103,7 +105,7 @@
                   <th>الاسم</th>
                   <th>رقم التليفون</th>
                   <th>حالة التذكرة</th>
-                  <th>معدل IQ</th>
+                  <th>درجة الذكاء</th>
                   <th>التصنيف</th>
                   <th>النتيجة</th>
                 </tr>
@@ -122,7 +124,9 @@
                       </span>
                     </td>
                     @if (grant.attempt; as att) {
-                      <td data-label="معدل IQ"><strong>{{ att.iqScore }}</strong></td>
+                      <td data-label="درجة الذكاء" class="tabular-num">
+                        <strong>{{ att.iqScore }}@if (att.iqScaleMax) { / {{ att.iqScaleMax }} }</strong>
+                      </td>
                       <td data-label="التصنيف">{{ att.iqClassification }}</td>
                       <td data-label="النتيجة">
                         <a [routerLink]="['/result', att.attemptId]" class="btn btn-secondary btn-sm">
@@ -130,7 +134,7 @@
                         </a>
                       </td>
                     } @else {
-                      <td data-label="معدل IQ">—</td>
+                      <td data-label="درجة الذكاء">—</td>
                       <td data-label="التصنيف">—</td>
                       <td data-label="النتيجة">{{ grant.status === 'in_use' ? 'قيد الاختبار' : 'لم يبدأ بعد' }}</td>
                     }

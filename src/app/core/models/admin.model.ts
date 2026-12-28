@@ -7,6 +7,12 @@ export interface IqBands {
   averageMax: number;
 }
 
+export interface IqLevel {
+  min: number;
+  max: number;
+  label: string;
+}
+
 export interface PlatformSettings {
   _id?: string;
   examTitle: string;
@@ -14,7 +20,8 @@ export interface PlatformSettings {
   retakeMultiplier: number;
   iqScaleMin: number;
   iqScaleMax: number;
-  iqBands: IqBands;
+  iqLevels?: IqLevel[];
+  iqBands?: IqBands;
   coursesSectionVisible?: boolean;
 }
 
