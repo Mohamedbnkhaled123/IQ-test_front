@@ -52,14 +52,14 @@ describe('SettingsPaymentsComponent', () => {
           baseExamPrice: 300,
           retakeMultiplier: 2,
           iqScaleMin: 0,
-          iqScaleMax: 30,
+          iqScaleMax: 100,
           iqLevels: [
-            { min: 0, max: 5, label: 'منخفض جداً' },
-            { min: 6, max: 10, label: 'منخفض' },
-            { min: 11, max: 17, label: 'متوسط' },
-            { min: 18, max: 23, label: 'فوق المتوسط' },
-            { min: 24, max: 27, label: 'عالي' },
-            { min: 28, max: 30, label: 'عالي جداً' }
+            { min: 0, max: 30, label: 'منخفض جداً' },
+            { min: 31, max: 49, label: 'منخفض' },
+            { min: 50, max: 70, label: 'متوسط' },
+            { min: 71, max: 80, label: 'فوق المتوسط' },
+            { min: 81, max: 90, label: 'عالي' },
+            { min: 91, max: 100, label: 'عالي جداً' }
           ]
         }
       })
@@ -71,7 +71,7 @@ describe('SettingsPaymentsComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(comp.settingsLoaded()).toBe(true);
     expect(comp.settingsForm.controls.baseExamPrice.value).toBe(300);
-    expect(comp.settingsForm.controls.iqScaleMax.value).toBe(30);
+    expect(comp.settingsForm.controls.iqScaleMax.value).toBe(100);
     expect(comp.iqLevels().length).toBe(6);
     expect(host.querySelector('form')).toBeTruthy();
   });

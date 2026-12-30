@@ -56,6 +56,7 @@ export interface SubmitExamResponse {
 export interface SectionScore {
   earned: number;
   max: number;
+  classification?: string;
 }
 
 export interface SectionScoresMap {

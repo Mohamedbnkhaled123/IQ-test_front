@@ -67,7 +67,13 @@
                   <tr>
                     <td data-label="رقم المحاولة">#{{ attempt.attemptNumber }}</td>
                     <td data-label="درجة الذكاء" class="tabular-num">
-                      <strong>{{ attempt.iqScore }}@if (attempt.iqScaleMax) { / {{ attempt.iqScaleMax }} }</strong>
+                      <strong>
+                        @if (attempt.iqScaleMax === 100) {
+                          {{ attempt.iqScore }}%
+                        } @else {
+                          {{ attempt.iqScore }}@if (attempt.iqScaleMax) { / {{ attempt.iqScaleMax }} }
+                        }
+                      </strong>
                     </td>
                     <td data-label="التصنيف"><span class="badge badge-info">{{ attempt.iqClassification }}</span></td>
                     <td data-label="الدرجة الخام">{{ attempt.rawScore }} / {{ attempt.maxScore }}</td>
@@ -125,7 +131,13 @@
                     </td>
                     @if (grant.attempt; as att) {
                       <td data-label="درجة الذكاء" class="tabular-num">
-                        <strong>{{ att.iqScore }}@if (att.iqScaleMax) { / {{ att.iqScaleMax }} }</strong>
+                        <strong>
+                          @if (att.iqScaleMax === 100) {
+                            {{ att.iqScore }}%
+                          } @else {
+                            {{ att.iqScore }}@if (att.iqScaleMax) { / {{ att.iqScaleMax }} }
+                          }
+                        </strong>
                       </td>
                       <td data-label="التصنيف">{{ att.iqClassification }}</td>
                       <td data-label="النتيجة">

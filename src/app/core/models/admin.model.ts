@@ -21,6 +21,7 @@ export interface PlatformSettings {
   iqScaleMin: number;
   iqScaleMax: number;
   iqLevels?: IqLevel[];
+  sectionLevels?: IqLevel[];
   iqBands?: IqBands;
   coursesSectionVisible?: boolean;
 }

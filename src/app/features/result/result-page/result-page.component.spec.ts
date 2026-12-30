@@ -26,15 +26,15 @@ describe('ResultPageComponent', () => {
                   attemptNumber: 1,
                   submittedAt: '2026-01-01T12:00:00Z',
                   sectionScores: {
-                    section1: { earned: 16, max: 20 },
-                    section2: { earned: 18, max: 20 },
-                    section3: { earned: 18, max: 21 }
+                    section1: { earned: 20, max: 30, classification: 'فوق المتوسط' },
+                    section2: { earned: 30, max: 30, classification: 'عالي جداً' },
+                    section3: { earned: 10, max: 30, classification: 'منخفض' }
                   },
-                  rawScore: 52,
-                  maxScore: 61,
-                  iqScore: 26,
-                  iqScaleMax: 30,
-                  iqClassification: 'عالي',
+                  rawScore: 60,
+                  maxScore: 90,
+                  iqScore: 67,
+                  iqScaleMax: 100,
+                  iqClassification: 'متوسط',
                   personalityProfile: [
                     { traitName: 'المسئولية', traitValue: 'عالية' },
                     { traitName: 'الذكاء', traitValue: 'اجتماعي' }
@@ -83,8 +83,11 @@ describe('ResultPageComponent', () => {
     expect(host.querySelector('.result-brand-header app-brand-logo')).toBeTruthy();
     expect(host.textContent).toContain('تقرير نتيجة اختبار الذكاء وتحليل الشخصية');
     expect(host.textContent).toContain('أحمد علي');
-    expect(host.textContent).toContain('26/30');
-    expect(host.textContent).toContain('عالي');
+    expect(host.textContent).toContain('67%');
+    expect(host.textContent).toContain('متوسط');
+    expect(host.textContent).toContain('فوق المتوسط');
+    expect(host.textContent).toContain('عالي جداً');
+    expect(host.textContent).toContain('منخفض');
     expect(host.textContent).toContain('2 صفات');
   });
 

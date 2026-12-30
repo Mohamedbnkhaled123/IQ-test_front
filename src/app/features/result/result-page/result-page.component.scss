@@ -97,6 +97,10 @@
 
 .score-box {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .score-box h4 {
@@ -108,6 +112,10 @@
 .score-box strong {
   font-size: 1.35rem;
   color: var(--color-primary);
+}
+
+.section-level-badge {
+  font-size: 0.8rem;
 }
 
 .trait-badge {

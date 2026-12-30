@@ -19,9 +19,13 @@
 
     <div class="card hero-result">
       <div class="iq-circle">
-        <span class="iq-caption">درجة الذكاء</span>
+        <span class="iq-caption">{{ res.iqScaleMax === 100 ? 'نسبة الذكاء' : 'درجة الذكاء' }}</span>
         <strong class="iq-number tabular-num">
-          {{ res.iqScore }}@if (res.iqScaleMax) {<span class="iq-max">/{{ res.iqScaleMax }}</span>}
+          @if (res.iqScaleMax === 100) {
+            {{ res.iqScore }}<span class="iq-max">%</span>
+          } @else {
+            {{ res.iqScore }}@if (res.iqScaleMax) {<span class="iq-max">/{{ res.iqScaleMax }}</span>}
+          }
         </strong>
       </div>
       <div class="iq-meta">
@@ -38,14 +42,23 @@
       <div class="card score-box">
         <h4>المهارات والتركيز والذاكرة البصرية</h4>
         <strong>{{ res.sectionScores.section1.earned }} / {{ res.sectionScores.section1.max }}</strong>
+        @if (res.sectionScores.section1.classification) {
+          <span class="badge badge-info section-level-badge">{{ res.sectionScores.section1.classification }}</span>
+        }
       </div>
       <div class="card score-box">
         <h4>الذكاء التخيلي والتفكير المنطقي</h4>
         <strong>{{ res.sectionScores.section2.earned }} / {{ res.sectionScores.section2.max }}</strong>
+        @if (res.sectionScores.section2.classification) {
+          <span class="badge badge-info section-level-badge">{{ res.sectionScores.section2.classification }}</span>
+        }
       </div>
       <div class="card score-box">
         <h4>الحسابات الذهنية</h4>
         <strong>{{ res.sectionScores.section3.earned }} / {{ res.sectionScores.section3.max }}</strong>
+        @if (res.sectionScores.section3.classification) {
+          <span class="badge badge-info section-level-badge">{{ res.sectionScores.section3.classification }}</span>
+        }
       </div>
     </div>
 
